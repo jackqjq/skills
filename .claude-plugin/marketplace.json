@@ -1,0 +1,19 @@
+{
+  "name": "jackqjq-skills",
+  "owner": {
+    "name": "jackqjq",
+    "url": "https://github.com/jackqjq"
+  },
+  "description": "Agent skills by jackqjq, as installable Claude Code plugins.",
+  "plugins": [
+    {
+      "name": "rethink",
+      "source": "./",
+      "strict": false,
+      "description": "Grill a request, problem first, until the problem is clear and the intent is shared. Ends with one brief.",
+      "license": "MIT",
+      "keywords": ["thinking", "decision-making", "grilling", "requirements"],
+      "skills": ["./skills/rethink"]
+    }
+  ]
+}
