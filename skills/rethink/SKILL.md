@@ -54,8 +54,8 @@ The direction part is a ladder of questions, in this order:
    work: it goes in the checked fold at the end of the page (page.md).
 
    From round 2, Q1 is settled when the last round answered every direction question and no Q1
-   item is new, changed or deleted. A settled Q1 is not asked again: its Yes is preselected
-   (page.md › *A settled Q1*).
+   item is new, changed or deleted. A settled Q1 is not asked again: its Yes is preselected, and it
+   starts folded, because it has nothing new to review (page.md › *A settled Q1*, *Collapse*).
 2. **The re-asked decided questions.** Only when a rule below asks one again (the re-ask on a
    changed intent, a contrary fact, *A decided rule stays a way*). Each one shows the old answer.
 3. **My proposals** (*My proposals*). At most 3 questions.
@@ -234,7 +234,8 @@ agent writes the challenge and all the reasons: add no subagent for them.
 Each round still asks as many questions as it can, but the page splits them into two zones:
 - The direction zone, on top, holds the questions the others rest on: Q1, the re-asked decided
   questions, my proposals, the challenge questions and each open `foundation` question, in this
-  order. Every direction question starts open. The user answers them this round.
+  order. Every direction question starts open, except a settled Q1, which starts folded. The user
+  answers them this round.
 - The how zone, below it, holds every other how question, with no cap. Its heading says that the
   user may answer them over several rounds, and that an unanswered one stays out of the brief. A
   contested round has no how zone.

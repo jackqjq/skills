@@ -172,7 +172,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   page*).
 - **A settled Q1** (SKILL.md › *The direction part*) carries `data-settled` on its
   `section.q`. `grill.js` picks its recommendation on load, unless the user already left an answer
-  for it. It starts open, like every question, and keeps its table. A Q1 that is not settled has no
+  for it. It starts folded (*Collapse*) and keeps its table. A Q1 that is not settled has no
   `data-settled`.
 - **My proposals** sit in the direction zone after Q1 and the re-asked decided questions, under the
   my proposals heading and line. Each one is a `section.q` like every other question. A proposal
@@ -259,7 +259,12 @@ direction zone carries `data-contested`. `grill.js` reads it: the status line th
   `grill.js` makes the head clickable (`role="button"`, a tab stop, `aria-expanded`) and puts a
   `span.qcaret` at its start: `▾` open, `▸` collapsed. A click on the head, or Enter or Space,
   folds or unfolds the question. A click on a term or a link in the head does not. Every question
-  starts open. Only the user's click folds it: a pick never does, and a load never does. A question
+  starts open. Only the user's click folds it: a pick never does, and a load never does. The one
+  exception is a question that carries `data-settled`: the page answers it for the user, and it has
+  nothing new to review since the last round. Today that is a settled Q1, and the rule holds for
+  every question in that state. It starts folded, and shows its head and its picked answer in the
+  `.qbar`. The user can open it and change the answer, and a link to it opens it. The fold is
+  presentation only: it is not a skip and not an approval. A question
   in the default block has no fold of its own: only the block folds. A
   collapsed question shows its head and a `<div class="qbar">` with a `.qpick` line: its answer as
   in the picked list. `grill.js` adds the display rules of the collapse and a pointer cursor on
@@ -404,7 +409,8 @@ direction zone carries `data-contested`. `grill.js` reads it: the status line th
 - Never write a bare reference such as "rule 7" or "2.2" (SKILL.md › *Numbers*).
 - Never show a decorative visual. A picture that removes no text is decorative.
 - Never preselect an option, or take a recommendation for an answer. The one exception is a
-  settled Q1: `data-settled` lets `grill.js` pick its Yes on load, and the user can change it. The
+  settled Q1: `data-settled` lets `grill.js` pick its Yes on load and start it folded, and the user
+  can open it and change it. The
   user's click on the accept button picks defaults too.
 - Never hide a dimmed block, disable its options, or dim or lock its Other field.
 - Never fold a question of the default block on its own, or start the block open.

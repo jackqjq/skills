@@ -3,7 +3,8 @@
  * styles them. The markup contract is in page.md.
  *
  *   <section class="q" data-q="3" data-rec="A" data-if="Q1=A,B">   (data-if optional, one parent,
- *                                                                     data-settled on a settled Q1)
+ *                                                                     data-settled on a question
+ *                                                                     the page answers, with nothing new)
  *     <div class="qh">Q3 · …title…</div>                             (the head: the first child)
  *     <span class="cond">counts only if Q1 = A or B</span>          (only with data-if)
  *     <div class="panel" data-pick="A">…After · A drawing…</div>     (the what row, a click picks A)
@@ -71,8 +72,10 @@
  * field in the head does not toggle. A .qbar after the head holds a .qpick line (the picked-list
  * text of the question, or the "noPick" string). It shows only while the section is collapsed. A
  * collapsed section shows only its head and its .qbar. Every section starts open, and nothing but
- * the user's click collapses it: no pick, no load. A section with data-settled and no saved entry
- * gets its recommendation picked on load, and it stays open. In Focus Mode the head does not toggle.
+ * the user's click collapses it: no pick, no load. The one exception is a section with
+ * data-settled: the page answered it for the user and it has nothing new, so it starts collapsed.
+ * With no saved entry it gets its recommendation picked on load. A hash link to it opens it, and
+ * the user can open it and change the answer. In Focus Mode the head does not toggle.
  * A section inside .defaults has no collapse of its own.
  *
  * The default block: the head of each .defaults (its first child) is the one switch of the block,
@@ -512,6 +515,7 @@
     b.appendChild(line);
     if (head) head.insertAdjacentElement("afterend", b); else s.appendChild(b);
     s._bar = { bar: b, line: line, head: head, caret: caret };
+    if (s.dataset.settled !== undefined) s.dataset.collapsed = "";
   }
   function collapse(s, on) {
     if (on) s.dataset.collapsed = ""; else delete s.dataset.collapsed;
