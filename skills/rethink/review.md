@@ -95,7 +95,7 @@ There is no separate result page. The comments and the defense go into a grill r
 - **An open grill** in this session → its next round, by every rule of SKILL.md. The questions of
   the reviewed round that have no answer yet show again.
 - **No open grill** → start a new grill and build round 1. The target is the request. Q1 shows its
-  intentions with their goals and non-goals, and Q2 restates the target.
+  intentions with their goals and non-goals, and the reading restates the target.
 
 **One comment is one question.** Its drawing shows the comment and its defense side by side
 (page.md › *A comment question*). It has at most three choices, the recommendation first:

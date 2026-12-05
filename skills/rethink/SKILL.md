@@ -47,33 +47,19 @@ The direction part is a ladder of questions, in this order:
    non-goal (*The Q1 table*). Each item names its source: said by the user, or inferred by you. A
    small request has one row. Each item shows its change since the last round (*Show the
    change*). The user confirms or
-   corrects the whole table with one answer. An item that belongs to no intention is mostly a
+   corrects the whole table with one answer: `A · Yes`, or `B · No` (*The reading*). An item that
+   belongs to no intention is mostly a
    condition: it goes to `Conditions:`. Q1 never asks the user to settle a case against an item. A
    case with a looked-up fact is its own challenge question. A case with no fact is not the user's
    work: it goes in the checked fold at the end of the page (page.md).
 
    From round 2, Q1 is settled when the last round answered every direction question and no Q1
    item is new, changed or deleted. A settled Q1 is not asked again: its Yes is preselected
-   (page.md › *A settled Q1 or Q2*).
-2. **Q2, the reading.** One question, right after Q1, in every round. It only restates. It asks
-   only "did I read you right". It does not ask whether the direction is good: Q1 and the
-   challenge questions do. It shows:
-   - In round 1, the request in your words and the problem as you read it: its boundary, how often
-     it bites, what it costs, and what happens with no change. A how that the request names is
-     "the proposal". Record it here.
-   - In a later round, the read-back: one row per answer that left the recommendation, per Other
-     text and per chat remark. A plain `yes` gets no row. Each row has only "you said X → I read it
-     as Y". The
-     assumption that a row brings is checked like every other (*Challenge first*).
-
-   Q2 shows no unsaid assumption and no intent sentence. Q1 holds the intentions. An assumption
-   shows in its challenge question or in the checked fold. The user confirms or corrects it.
-
-   From round 2, Q2 is settled when the user confirmed the reading in an earlier round, the intent
-   did not change, and the read-back has no row. A settled Q2 is not asked again: its Yes is
-   preselected. It is asked again when the intent changes or a read-back row
-   brings a new ambiguity.
-3. **The challenge questions.** Only when there is material (*Challenge first*). A challenge
+   (page.md › *A settled Q1*).
+2. **The re-asked decided questions.** Only when a rule below asks one again (the re-ask on a
+   changed intent, a contrary fact, *A decided rule stays a way*). Each one shows the old answer.
+3. **My proposals** (*My proposals*). At most 3 questions.
+4. **The challenge questions.** Only when there is material (*Challenge first*). A challenge
    question hangs on the item that its case opposes: an intention, an assumption, a goal or a
    non-goal. At most one challenge question per item. A question on an intention comes first. Each
    other challenge question of the same row carries a condition on it. The body shows the fact and
@@ -84,16 +70,55 @@ The direction part is a ladder of questions, in this order:
    back only by the re-ask on a changed intent, or when a new looked-up fact goes against the
    answer.
 
-A small input may need only Q1 and Q2.
+A small input may need only Q1.
 
 The direction part also keeps these rules:
-- When the intent changed, the round asks again each decided question that rests on the old
-  intent, with the old answer shown. A decided `foundation` is listed only, with its cost. It
-  reopens only on the user's explicit word.
+- **The re-ask on a changed intent.** Ask again only a decided question whose parent question or
+  whose Q1 item changed, with the old answer shown. Every other decided question stays decided. A
+  decided `foundation` is listed only, with its cost. It reopens only on the user's explicit word.
 - When a looked-up fact goes against the reason of a decided rule, the direction part lists one
   line: the rule and the fact. The round then gives an option to reopen that rule. With no contrary
   fact, say nothing. A contrary fact against a decided `foundation` is listed the same way, with no
   option.
+
+**Every answer guides the next round.** Before a round looks up facts, writes its questions and
+writes its recommendations, read every answer of the user, the early answers too (*Conditions*).
+Where a recommendation uses an answer, its reasoning names it, for example "you answered A in R1
+Q7 (<its subject>)". An early answer never changes the recommendation of its parent question.
+
+#### The reading
+
+There is no separate "did I read you right" question. Write the full reading in every round, as a
+table with one numbered row each:
+- In round 1, one row per sentence of the request, as "you said X → I read it as Y". Then one row
+  for the problem as you read it (its boundary, how often it bites, what it costs, and what
+  happens with no change), and one row for "the proposal": a how that the request names.
+- In a later round, one row per answer that left the recommendation, per Other text and per chat
+  remark. A plain `yes` gets no row. The assumption that a row brings is checked like every other
+  (*Challenge first*).
+
+The reading shows no unsaid assumption and no intent sentence. Q1 holds the intentions. Q1 = A
+leaves the reading folded at the end of the page: the user may read it and you may cite it, but
+nothing asks the user to confirm each row. Q1 = B opens the reading under Q1 at once, with one
+correction field per row. This is the page only: no agent call and no extra round. The corrections
+go into the one answer line `1 no: …`, each with its row number. Align on meaning, not on wording.
+The row-by-row review is the fallback when the alignment fails. Reduce the confirmations, not the
+coverage.
+
+#### My proposals
+
+Each round has a fixed part in the direction zone, after Q1 and the re-asked decided questions. It
+holds at most 3 questions that come from you, not from the user's words: what the user did not
+think of. Look from three angles:
+- **Delete.** What can go, from the request or from what exists today.
+- **The expert.** What an expert of the field, or a senior leader, does with the same problem.
+- **The failure.** How the plan fails, and what prevents that.
+
+A proposal with no looked-up fact is allowed, and it carries the `guess` mark. Each proposal is a
+normal question with options and reasons (*Challenge first*), and the reasons of a `guess` may be
+guesses too. A proposal never decides for the user: it is a question, never a change. A round with
+no proposal says in the since line (in round 1, the header line) that the three angles gave
+nothing.
 
 #### Show the change
 
@@ -114,11 +139,11 @@ Round 1 has no change marks and no since line.
 **The how waits only when the direction is contested.** Each option of a challenge question is one
 of three kinds: the user's proposal, a completion or improvement that keeps the proposal, or
 another direction ("do nothing" and "delete something" included). A round is contested when the
-recommendation of one of its challenge questions is another direction. A recommended completion
+recommendation of one of its challenge questions or proposals is another direction. A recommended completion
 or improvement does not make a round contested. A contested round writes no how question, and the
 page marks it (page.md). The how of the chosen direction comes in the next round, so a paste of a
 contested round never ends the grill, even with every recommendation taken. Only the user's plain
-words end it then. When no challenge question recommends another direction, the how follows in
+words end it then. When no challenge question or proposal recommends another direction, the how follows in
 the same round, in the order question, delete,
 simplify, how, automate. Ask as many questions in one round as you can, to save the user a turn.
 Every how question carries a condition on the question it rests on. At the top that is the
@@ -137,7 +162,7 @@ The table on the page has the intention, goal and non-goal columns. An assumptio
 it shows as the hang line of its challenge question, or in the checked fold. A cell holds at most 2
 items. A narrower outcome is not a Q1 goal: it belongs to the how question that decides it.
 
-The proposal is never a Q1 item. It is recorded in Q2, and the challenge questions and the how
+The proposal is never a Q1 item. It is recorded in the reading, and the challenge questions and the how
 questions ask about it. A rejected way is the answer of a how question: it goes to `Decided:` in the
 brief, never to `Non-goals:`. The restatement lines `Goal:` and `Non-goals:` follow the two
 definitions above.
@@ -154,7 +179,8 @@ found`. For an assumption, the fact is for it or against it. For a non-goal, the
 lost when it is left out.
 
 Each case ends with its result: `→ question`, or `→ no question: <what was looked up>`.
-A case gets a challenge question only when a looked-up fact backs it. Material is a looked-up fact
+A case gets a challenge question only when a looked-up fact backs it. A proposal may go without
+one (*My proposals*). Material is a looked-up fact
 against an item (an `against` fact on an assumption or a non-goal is material too), or another way
 that serves the intention better.
 
@@ -167,7 +193,7 @@ case became a question is not in the fold: its question holds it.
 The other ways start from the intention, not from the user's proposal. A way may be bigger than the
 proposal. "Do nothing" and "delete something" are always checked, each with its cost: the
 `Against:` line of an intention carries "do nothing", and the `Against:` line of a goal carries
-"delete it". Each way is an answerable option of a challenge question, never only a drawing of Q2.
+"delete it". Each way is an answerable option of a challenge question, never only a row of the reading.
 
 **The recommendation follows the facts.** When a question has more than one option, each option
 gets three reasons, all from looked-up facts:
@@ -200,28 +226,40 @@ agent writes the challenge and all the reasons: add no subagent for them.
   `R1 Q10 (<its subject>)`, `<document> rule 17 (<the rule>)`. Never write a bare number such as
   "rule 7" or "2.2", also not in a title, a hang line, a changes note or the restatement.
 - The numbers start again in each round. A reference holds only in the answer of its round.
-- When you read the answer back, replace each reference ("Q1 3.3", "Q2 row 1") with the words of
+- When you read the answer back, replace each reference ("Q1 3.3", "Q1 no: row 1") with the words of
   that row or item.
 
 ### Two zones
 
 Each round still asks as many questions as it can, but the page splits them into two zones:
-- The direction zone, on top, holds the questions the others rest on: Q1, Q2, the challenge
-  questions and each open `foundation` question. The user answers them this round.
+- The direction zone, on top, holds the questions the others rest on: Q1, the re-asked decided
+  questions, my proposals, the challenge questions and each open `foundation` question, in this
+  order. Every direction question starts open. The user answers them this round.
 - The how zone, below it, holds every other how question, with no cap. Its heading says that the
   user may answer them over several rounds, and that an unanswered one stays out of the brief. A
   contested round has no how zone.
+
+**The default block.** A how question starts open when it has a trigger: it changes a goal, it
+spends money, it cannot be undone, or it carries `try first`. Every other how question goes into
+one default block in the how zone. The block folds as a whole, with one switch, never question by
+question. It starts closed. The closed block lists each question's title and your default answer
+(the recommendation). The open block shows every question open, with its full reasons, and the user
+can change each answer. The fold is presentation only: it never skips a question and never
+approves one. One button above the answer block, "accept the other defaults", writes `yes` for each
+unanswered question of the block, and it lists these questions and their defaults. A question that
+the user did not touch, with no click, has no answer.
 
 A zone name says what the zone does, not whether answering is a duty. Each zone shows how many of
 its questions are still open.
 
 When you read the answer block, first work out each condition of the round again. A question whose
 condition does not hold is not answerable, and a missing line for it is not a miss. A line for it
-is a fallback answer (*Conditions*). Ask again only a
+is an early answer (*Conditions*). Ask again only a
 missing line of an answerable question in the direction zone. A missing line in the how zone is
 not a miss: never ask it again in this round. The question stays undecided and shows again in the
 next round that is not contested, after the direction part. Never pick a recommendation for the
-user, except the preselected Yes of a settled Q1 or Q2. The grill ends only when every direction
+user, except the preselected Yes of a settled Q1 and the user's click on "accept the other
+defaults". The grill ends only when every direction
 question has one answer, and the user pastes a clean answer block (*Read the paste back*) or says
 plainly that the grill is done. In a contested round, only plain words end it. A how question
 with no answer at the end is not decided.
@@ -251,11 +289,14 @@ three states:
   condition itself. The question stays usable. Its answer holds once the parent's answer meets the
   condition.
 - **unmet**: the parent's pick misses the condition, or the parent's own condition is not met. Its
-  options are disabled, but an "answer anyway" toggle enables them. Its Other field stays usable.
+  options are dimmed, but the user can click them. Its label reads `counts only if Q<n> = <X>`.
 
-An answer given under the toggle is a fallback answer. It applies only if the parent answer flips
-later. The brief records it as "if Q<x> becomes <p>, Q<y> = <q>". The answer line has no extra
-mark, because the read-back works out each condition again.
+An answer to an unmet question is an early answer. It needs no toggle, and the answer line has no
+extra mark, because the read-back works out each condition again. An early answer is not a vote
+for its condition. It carries over: a later round does not ask the question again. The answer sits
+in the earlier-decisions fold with its condition, and it applies when the condition is met. When
+the condition is still not met at the end, it stays as one `if` line in the brief: "if Q<x> becomes
+<p>, Q<y> = <q>".
 
 ### A decided rule stays a way
 
@@ -309,11 +350,12 @@ the restatement, one line each, and each dropped change is named as dropped.
 Beside the rules above (a how question always carries its condition, every round opens with the
 direction part, a way is never removed for being decided):
 - Never ask a how question before the direction part, or in a contested round.
-- Never oppose a proposal without a looked-up fact. Never recommend "as written" without a
+- Never oppose a proposal without a looked-up fact, except in my proposals with the `guess` mark.
+  Never recommend "as written" without a
   looked-up reason.
 - Never write "no cost" or "nothing to delete" without a looked-up fact.
 - Never take a recommendation for the user's answer, except the preselected Yes of a settled Q1
-  or Q2. Never guess a grill to its end.
+  and the user's click on "accept the other defaults". Never guess a grill to its end.
 - Never add scope. Another way is a question, not a change.
 - Never start the work. A grill ends with the brief (*The end*). The one exception: a review of a
   document ends with the changes the user chose written into the file (review.md › *The end*).
@@ -337,12 +379,14 @@ inlines.
 
   `yes` takes the recommendation. A letter takes another choice. Letters with commas are more than
   one pick (*More than one pick*), with no `yes` even when the recommendation is one of them.
-  `no: <text>` is the user's Other text, and it wins over a pick. An unanswered or disabled question
-  with an empty Other gets no line.
+  `no: <text>` is the user's Other text, and it wins over a pick. An unanswered question with an
+  empty Other gets no line. Q1 = B with corrections of the reading writes one line
+  `1 no: <Other text> · row <n>: <correction> · row <m>: <correction>`. With no correction and no
+  Other text, it writes `1 b`.
 - **Read the paste back.** First work out each condition of the round from the paste, the way
   `grill.js` does (*Conditions*): a question whose condition does not hold (its parent's pick
   misses it, or its parent does not hold) is not answerable, and it is not open. A line for it is a
-  fallback answer. A line of a pending question holds once its parent's answer meets the condition.
+  early answer. A line of a pending question holds once its parent's answer meets the condition.
   Then:
   - A line with more than one pick is not decided. The next round compares the picks
     (*More than one pick*), and the grill does not end.
@@ -363,7 +407,8 @@ inlines.
     the recommendation needs no read-back round, because a letter cannot be misread. Look up the
     facts once more. A new fact against a pick makes it a challenge question of a next round.
     Else the final page lists each such pick (page.md).
-  - A paste that is not clean goes on. A `no:` text or a chat remark gets a read-back round (Q2).
+  - A paste that is not clean goes on. A `no:` text or a chat remark gets a next round, and the reading of that round has a row for
+    it.
     A picked other direction gets the next round with its how.
   - A wrong slug or round in the header → ask for a fresh copy. `stop`, or plain words to stop →
     the user stepped away. No paste → wait.
@@ -392,7 +437,7 @@ Non-goals: <what the user does not want>
 Conditions: <each condition that must hold>
 Decided:
 - <one line per question: the question, then the answer>
-- <one line per fallback answer: if Q<x> becomes <p>, Q<y> = <q>>
+- <one line per early answer whose condition is not met: if Q<x> becomes <p>, Q<y> = <q>>
 Left open:
 - <each how question with no answer>
 ```

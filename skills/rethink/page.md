@@ -25,10 +25,11 @@ What a grill page must show and what it must never do. The behaviour is code: in
 
 ## The strings block
 
-`grill.js` writes 25 interface strings. Put this block in the page, before the `grill.js` script, in
+`grill.js` writes 27 interface strings. Put this block in the page, before the `grill.js` script, in
 the page language. A missing key falls back to the English default in `grill.js`. `{n}` is a
 question number or a count, `{p}` is a picked letter or a list of them, `{k}` is a count of
-picks, `{q}` is a list of question numbers, and `{i}` is the place of a question in Focus Mode.
+picks, `{q}` is a list of question numbers, `{i}` is the place of a question in Focus Mode, and
+`{a}` is a default answer.
 
 ```html
 <script type="application/json" id="grill-strings">
@@ -50,7 +51,9 @@ picks, `{q}` is a list of question numbers, and `{i}` is the place of a question
   "ends": "Paste this: the grill ends",
   "multi": "Picked {k}, this question needs 1. The next round compares {p}.",
   "compares": "Paste this: the grill goes on, the next round compares your picks in {q}",
-  "answerAnyway": "Answer anyway",
+  "byDefault": "default: {a}",
+  "accept": "Accept the other defaults ({n})",
+  "fixRow": "Correct row {n}",
   "noPick": "no answer yet",
   "focusOn": "Focus Mode",
   "focusOff": "Show all questions",
@@ -75,8 +78,13 @@ The page writes the other labels in the page language too. Their English default
 | the foundation line | `Write reopen the foundation in Other` |
 | the header line | `This round asks <d> direction questions and <h> how questions.` |
 | the Q1 line | `This asks only whether the table says the direction you want. A case against an item is its own question below. The how comes in the How zone.` |
-| the Q2 line | `This asks only whether I read you right. Q1 and the questions below ask whether the direction is good.` |
-| the settled Q2 line | `You confirmed this reading in round <n>. Nothing new to read back.` |
+| the Q1 options | `A · Yes — the table says the direction I want`, `B · No — show me your reading row by row` |
+| the reading columns | `#`, `You said`, `I read it as` |
+| my proposals heading and line | `My proposals`, `What you may not have thought of: what to delete, what an expert does, how the plan fails.` |
+| the guess mark | `guess` |
+| no proposal (since line or header line) | `My proposals: the three angles gave nothing.` |
+| the default block heading and line | `Defaults (<n> questions)`, `Each one has my default answer. Open the block to read the reasons and change any answer.` |
+| the condition label | `counts only if Q<n> = <X>` |
 | the number column header | `#` |
 | the Q1 table columns | `Intention`, `Goal`, `Non-goal` |
 | the item kinds | `intention`, `assumption`, `goal`, `non-goal` |
@@ -92,7 +100,7 @@ The page writes the other labels in the page language too. Their English default
 | the reply line when none was found | `Nothing found. Looked up: <what>.` |
 | the panel titles | `Now`, `After · <letter>` |
 | the question fold | `Details` |
-| the fold summaries | `Checked and agreed (<n>)`, `Restatement: <what it assumes>`, `Decided in round <n> (<k> questions)` |
+| the fold summaries | `Checked and agreed (<n>)`, `Restatement: <what it assumes>`, `Decided in round <n> (<k> questions)`, `What I read from you (<n> rows)` |
 | the checked fold columns | `#`, `Item`, `Why it holds` |
 | the picked list heading | `Your picks` |
 | the not-recommended heading (final page) | `You picked these over the recommendation` |
@@ -110,6 +118,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
 
 | the thing | its one home |
 |---|---|
+| the whole proposal at a glance | the plan block: one sentence and one drawing |
 | what the round asks | the header line: the count of direction and how questions |
 | what changed since the last round | the since line (counts and where), and the change mark on each item, question, panel and card |
 | the question | the ask line of its question |
@@ -120,17 +129,22 @@ State each thing once, in its one home. Never repeat a fact in two homes.
 | the recommendation and its reasoning | the first option card: the pill and the `Recommended because` steps |
 | other evidence (fact tables, long diagrams, counts) | the `Details` fold of its question |
 | assumptions, and each case that gives no question | the checked fold at the end of the page |
-| the restatement, the decisions of earlier rounds | the folds after the checked fold |
+| the restatement, the decisions of earlier rounds, the reading | the folds after the checked fold |
 | the user's picks | the picked list above the answer block |
 
 ### The parts
 
 - **One page per grill.** Each round republishes the same page. The open round is on top. Below it
-  come the checked fold, the restatement fold, the earlier-decisions fold, the picked list and the
-  answer block, in this order.
+  comes one `<div class="tail">` with the checked fold, the restatement fold, the earlier-decisions
+  fold, the reading fold, the `#accept` box, the picked list and the answer block, in this order.
 - **The title.** `R<n> · <slug> <short name>`, `Final · …` or `Stopped · …`. Only the prefix
-  changes between rounds. The header under it has the header line, and from round 2 the since
-  line.
+  changes between rounds. The header under it has the plan block, the header line, and from round 2
+  the since line. It has no other prose.
+- **The plan block** comes first, in `<div class="plan">`. One sentence holds the core idea and the
+  outcome, as if the user takes every recommendation. Then one drawing shows the whole proposal.
+  Its form follows the content: a UI wireframe, a flow or a timeline (*The lead drawing*). Each part
+  of the drawing carries the question that decides it and its state, `decided` or `open`, as a link
+  `<a href="#q<n>">`. The restatement stays in its fold.
 - **The change marks** (SKILL.md › *Show the change*). From round 2, the user sees the change at a
   glance, before any reading. A `new` or `changed` mark is a pill in the accent colour, and its
   item, question, panel or card gets a left bar in the same colour. A changed text shows the old
@@ -139,7 +153,8 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   `asked again` question is never dimmed, because it still needs an answer. Each since-line entry
   links to its question: give each `section.q` an `id="q<n>"`.
 - **The direction part first** (SKILL.md › *The direction part*). Q1 is the intention table, the
-  direction the user wants. Q2 is the reading, right under it.
+  direction the user wants. Then come the re-asked decided questions, my proposals and the
+  challenge questions.
 - **The Q1 table.** Q1 shows in every round, with the Q1 line. Its drawing is one table with one
   row per intention and the three Q1 table columns, after the number column. A cell holds at most 2
   items. Each item shows its kind and id, its words, its source mark and, from round 2, its change
@@ -147,15 +162,24 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   challenged item also shows a pointer pill to its question, for example `→ Q3`. Nothing else: no
   against line and no fact. At phone width each row stacks into one card, and the table never
   scrolls sideways.
-- **The Q2 reading.** Its line says that it asks only "did I read you right", not whether the
-  direction is good. In round 1 its drawing shows the request in the agent's words, the proposal,
-  and the problem as read. In a later round its drawing is the read-back table: one row per answer
-  that left the recommendation, per Other text and per chat remark, with "you said" and "I read it
-  as" only. A plain `yes` gets no row. Q2 shows no assumption and no intent sentence.
-- **A settled Q1 or Q2** (SKILL.md › *The direction part*) carries `data-settled` on its
+- **Q1 has two options**, with the Q1 options: `A` (the recommendation, `data-rec="A"`) and `B`.
+- **The reading** (SKILL.md › *The reading*) is one `<details class="fold" id="reading">`, closed,
+  in the tail. It holds one table with the reading columns, and each row of it is a
+  `<tr data-row="<n>">`. With Q1 = B, `grill.js` moves the fold under the option cards of Q1, opens
+  it, and adds one `input.fix` per row, with the `fixRow` string as its placeholder. With Q1 not B,
+  the fold goes back to the tail and the fields hide. Their text stays, and it counts only while
+  Q1 = B. The answer line of Q1 then holds each correction with its row number (SKILL.md › *The
+  page*).
+- **A settled Q1** (SKILL.md › *The direction part*) carries `data-settled` on its
   `section.q`. `grill.js` picks its recommendation on load, unless the user already left an answer
-  for it. It starts open, like every question. A settled Q1 keeps its table. A settled Q2 shows only the settled
-  Q2 line as its drawing. A Q1 or Q2 that is not settled has no `data-settled`.
+  for it. It starts open, like every question, and keeps its table. A Q1 that is not settled has no
+  `data-settled`.
+- **My proposals** sit in the direction zone after Q1 and the re-asked decided questions, under the
+  my proposals heading and line. Each one is a `section.q` like every other question. A proposal
+  with no looked-up fact carries the guess mark as a pill after its title. With no proposal, the
+  part is absent, and the since line (in round 1, the header line) says so.
+- **A re-asked decided question** sits in the direction zone after Q1 and before my proposals. It
+  has the hang line `Re-ask <what>: <words>` and shows the old answer.
 - **A question**, visible part, from top to bottom:
   1. The head: `<div class="qh">` as the first child of the `section.q`, with `Q<n>`, a title in
      plain words about the subject, the tag pill and the condition label. A title never starts
@@ -164,7 +188,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   2. The hang line, when the question hangs on something, in the hang line format. Example:
      `Challenge goal 1.2: <words>`, or `Challenge assumption (intention 2): <words>`.
   3. One "Now" drawing: the state today, copied from the source, with at most one caption line.
-     Q1 and Q2 lead with their table.
+     Q1 leads with its table.
   4. The what row, under the label `What each option is`, when the question has more than one
      option. It replaces the lone "Now" drawing.
   5. At most one situation line, then the ask line.
@@ -209,7 +233,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
     looked-up fact or a decided thing. When no reply was found, the line says so and names what
     was looked up, in a few words.
   - A case against where nothing was found says what was looked up, and has no reply line.
-  - A question with one option (Q1, Q2) has no what row and no reasons on its card.
+  - Q1, and a question with one option, has no what row and no reasons on its cards.
 - **A challenge question** hangs on its Q1 item by the hang line. It shows the fact and the weak
   point, and has the other ways as cards. It has no opening case-against line. A challenge question
   on an item that is not the intention carries `data-if` on the question of its row's intention,
@@ -217,37 +241,58 @@ State each thing once, in its one home. Never repeat a fact in two homes.
 - **Every table has a number column** first, header `#`, from 1 in each question (SKILL.md ›
   *Numbers*). A table whose rows are the options of the question uses the option letters instead.
 - **Two zones** (SKILL.md › *Two zones*). The open round puts its questions in two zones, in this
-  order. `<div class="zone" data-zone="direction">` holds Q1, Q2, the challenge questions and each
-  open `foundation` question, under the direction zone heading and line.
-  `<div class="zone" data-zone="how">` holds every other question, with no cap, under the how zone
-  heading and line. A contested round (SKILL.md › *The direction part*) has no how zone, and its
+  order. `<div class="zone" data-zone="direction">` holds Q1, the re-asked decided questions, my
+  proposals, the challenge questions and each open `foundation` question, in this order, under the
+  direction zone heading and line. `<div class="zone" data-zone="how">` holds every other question,
+  with no cap, under the how zone heading and line: first each how question with a trigger, then
+  the default block. A contested round (SKILL.md › *The direction part*) has no how zone, and its
 direction zone carries `data-contested`. `grill.js` reads it: the status line then never says
 `ends`. Give each
   zone one `<span class="left">` after its heading: `grill.js` writes in it how many of its
   answerable questions are still open. Style the two zones so they differ at a glance. By default
   the direction zone has the solid frame and is the main body.
-- **The style swap.** When the direction zone holds only Q1 and Q2, with no challenge question and
-  no open `foundation` question, give it `data-compact`. The page CSS then shows its questions
+- **The style swap.** When the direction zone holds only Q1, with no re-asked decided question, no
+  proposal, no challenge question and no open `foundation` question, give it `data-compact`. The page CSS then shows its questions
   compact, and gives the how zone the solid frame as the main body
   (`.zone[data-compact] ~ .zone[data-zone="how"]`).
 - **Collapse.** The head of each question is the fold control. There is no fold button.
   `grill.js` makes the head clickable (`role="button"`, a tab stop, `aria-expanded`) and puts a
   `span.qcaret` at its start: `▾` open, `▸` collapsed. A click on the head, or Enter or Space,
   folds or unfolds the question. A click on a term or a link in the head does not. Every question
-  starts open. Only the user's click folds it: a pick never does, and a load never does. A
+  starts open. Only the user's click folds it: a pick never does, and a load never does. A question
+  in the default block has no fold of its own: only the block folds. A
   collapsed question shows its head and a `<div class="qbar">` with a `.qpick` line: its answer as
   in the picked list. `grill.js` adds the display rules of the collapse and a pointer cursor on
   the head. The page CSS styles `.qcaret`, `.qbar` and `.qpick`, and a hover and focus state on
   the head.
+- **The default block** (SKILL.md › *Two zones*) is one `<div class="defaults">` at the end of the
+  how zone. Its first child is its head, `<div class="dh">`, with the default block heading and
+  line. The how questions with no trigger follow it, each a `section.q` as usual. `grill.js` makes
+  the head the one switch of the block (`role="button"`, a tab stop, `aria-expanded`, a leading
+  `span.qcaret`), adds an `<ol class="dlist">` after it, and starts the block closed
+  (`data-closed`). The closed block shows its head and the list: one line per question,
+  `Q<n> · <title> — <answer>`, where the answer is the user's pick, else the `byDefault` string with
+  the `.name` of the recommendation. Each line links to its question. A click on the head, or Enter
+  or Space, opens or closes the whole block. A link to a question in the block opens the block. The
+  page CSS styles `.defaults`, `.dh` and `.dlist`.
+- **The accept box.** One `<div id="accept">` in the tail, right above the picked list. `grill.js`
+  fills it with a `button.accept` (the `accept` string) and a list of each unanswered question of
+  the default block whose condition is not unmet, with its default answer. A click picks the
+  recommendation of each listed question. With no such question, the box hides. The page CSS
+  styles `#accept`.
 - **Focus Mode.** `grill.js` adds a `<div class="focusbar">` with a `button.focus-toggle` before the
   first zone. On, it shows one question at a time, with a `.focusnav` at its end: `button.back`,
   the `.pos` line and `button.next`. A pick never moves on, because the user may pick more than
   one option or fix a misclick. The user clicks Next. Next goes to the next question with no
   answer. An option card that needs words in the Other field carries `data-text`: its pick puts
   the cursor in the Other field. Back goes to
-  the question before. A question whose condition does not hold is skipped. Every answer stays
-  when the user switches between Focus Mode and the standard view. The page CSS styles
-  `.focusbar` and `.focusnav`.
+  the question before. A question whose condition does not hold is skipped. The questions of the
+  default block are steps like every other question. While the user answers, Focus Mode hides the
+  tail (the folds, the accept box, the picked list and the answer block). The last step shows the
+  tail once: with no question left, `grill.js` sets `data-done` on `<html>`. The heading and the line
+  of a zone, and the head and list of the default block, show only on the first question of that
+  zone or block. Every answer stays when the user switches between Focus Mode and the standard view.
+  The page CSS styles `.focusbar` and `.focusnav`.
 - **The choices are checkboxes.** Each choice has a `<label>` with an
   `<input type="checkbox" value="<letter>">`, so the user may pick more than one way. A question
   needs one pick. A second pick makes `grill.js` show the `multi` line under the question, and the
@@ -276,17 +321,15 @@ direction zone carries `data-contested`. `grill.js` reads it: the status line th
   `foundation` is amber. `try first` has a second colour that is not blue.
 - **A condition** is markup, not prose. A question that rests on another answer carries
   `data-if="Q<n>=<letters>"` or `data-if="Q<n>!=<letters>"` and one `.cond` label with the
-  condition text. Point it at the nearest parent only. The parent carries the rest of the chain.
+  condition label text, for example `counts only if Q3 = A`. Point it at the nearest parent only. The parent carries the rest of the chain.
   Before each publish, read each body for a reference to another question. Give each one its
   `data-if`.
-- **A disabled block.** `grill.js` disables the checkboxes of a block only while its condition is not
-  met. A pending block stays usable. The label reads the `pending`, `met` or `unmet` string. Style
-  the three `data-state` values. The page CSS dims only the cards and the panels of a block with
-  `data-off` (`[data-off] label`, `[data-off] [data-pick]`), never the whole section. The Other
-  field never dims.
-- **The "answer anyway" toggle.** `grill.js` adds a `label.anyway` toggle after the `.cond` label,
-  with the `answerAnyway` string. It shows only while the condition is not met. On, it enables the
-  checkboxes for a fallback answer: the answer applies only if the parent answer changes later.
+- **A dimmed block.** `grill.js` sets `data-off` on a block while its condition is unmet. Its
+  options stay clickable: a pick there is an early answer (SKILL.md › *Conditions*), with no
+  toggle. A pending block is not dimmed. The label reads the `pending`, `met` or `unmet` string.
+  Style the three `data-state` values. The page CSS dims only the cards and the panels of a block
+  with `data-off` (`[data-off] label`, `[data-off] [data-pick]`), never the whole section. The
+  Other field never dims.
 - **The lead drawing.** The user must see what a question asks from its "Now" drawing at a glance.
   The text only annotates it. Its form follows the content: a wireframe mock for UI, a timeline for
   timing, boxes and arrows for a flow, a table for states or reasons, del/ins for wording, a diff
@@ -301,8 +344,9 @@ direction zone carries `data-contested`. `grill.js` reads it: the status line th
   action, what the screen shows next, and the end result in each tool the option touches. One
   "After" box per option is too thin for it. The "Now" panel draws the same steps for today. The
   `Details` fold says that the mocks are rough sketches, not final designs.
-- **The folds before the answer block.** The checked fold, the restatement, then the decisions of
-  earlier rounds, each in one `<details class="fold">`, closed. Each `<summary>` says in one line
+- **The folds before the answer block.** The checked fold, the restatement, the decisions of
+  earlier rounds, then the reading, each in one `<details class="fold">`, closed. The
+  earlier-decisions fold also lists each early answer that carries over, with its condition. Each `<summary>` says in one line
   what is inside, by the fold summaries. The checked fold is a summary, not the research log: one
   numbered table with the checked fold columns. Its rows are the items that got no question. Each
   row says in one short line, with the looked-up fact, why the item holds (SKILL.md › *Challenge
@@ -351,7 +395,7 @@ direction zone carries `data-contested`. `grill.js` reads it: the status line th
   `section.q` before each publish.
 - Never list the options a third time: no option table, and no paragraph that repeats a card.
 - Never publish a panel of prose alone.
-- Never put an against line or a fact in the Q1 table, and give Q1 no fold.
+- Never put an against line or a fact in the Q1 table, and give Q1 no `Details` fold.
 - Never publish round 2 or later with no since line, or with a changed item that has no change
   mark.
 - Never write a case that failed as `Against:` on the page, or show the research tags and results.
@@ -360,8 +404,10 @@ direction zone carries `data-contested`. `grill.js` reads it: the status line th
 - Never write a bare reference such as "rule 7" or "2.2" (SKILL.md › *Numbers*).
 - Never show a decorative visual. A picture that removes no text is decorative.
 - Never preselect an option, or take a recommendation for an answer. The one exception is a
-  settled Q1 or Q2: `data-settled` lets `grill.js` pick its Yes on load, and the user can change it.
-- Never hide a disabled block, dim its Other field, or lock its Other field.
+  settled Q1: `data-settled` lets `grill.js` pick its Yes on load, and the user can change it. The
+  user's click on the accept button picks defaults too.
+- Never hide a dimmed block, disable its options, or dim or lock its Other field.
+- Never fold a question of the default block on its own, or start the block open.
 - Never put a question outside the two zones, or a how question in the direction zone.
 - Never write a how question in a contested round.
 - Never make the answer block `sticky` or `fixed`.

@@ -3,9 +3,9 @@
  * styles them. The markup contract is in page.md.
  *
  *   <section class="q" data-q="3" data-rec="A" data-if="Q1=A,B">   (data-if optional, one parent,
- *                                                                     data-settled on a settled Q1 or Q2)
+ *                                                                     data-settled on a settled Q1)
  *     <div class="qh">Q3 · …title…</div>                             (the head: the first child)
- *     <span class="cond">if Q1 = A or B</span>                      (only with data-if)
+ *     <span class="cond">counts only if Q1 = A or B</span>          (only with data-if)
  *     <div class="panel" data-pick="A">…After · A drawing…</div>     (the what row, a click picks A)
  *     <div class="opt" data-pick="A">                                (the option card, one per choice,
  *                                                                     data-turn when it is another direction,
@@ -17,15 +17,23 @@
  *   </section>
  *     (a bare <label> with its checkbox works the same way)
  *   <div class="zone" data-zone="direction"><h2>Direction <span class="left"></span></h2> …sections… </div>
- *   <div class="zone" data-zone="how"><h2>How <span class="left"></span></h2> …sections… </div>
+ *   <div class="zone" data-zone="how"><h2>How <span class="left"></span></h2> …sections…
+ *     <div class="defaults"><div class="dh">…heading and line…</div> …sections… </div>   (optional)
+ *   </div>
  *     (data-compact on the direction zone when it holds only Q1 and Q2: CSS only)
  *     (data-contested on the direction zone when the round writes no how question)
  *   <span class="val" data-from="3">…a restatement value…</span>   (one per value, its question,
  *                                                                    also inside a closed details.fold)
- *   <ul id="picked"></ul>                                           (the picked list, above #answer)
+ *   <div class="tail">                                              (the folds, #accept, #picked and
+ *                                                                     #answer: hidden in Focus Mode
+ *                                                                     until the last step)
+ *     <details class="fold" id="reading"> …<tr data-row="1">…</tr>… </details>   (the reading)
+ *     <div id="accept"></div>                                       (the accept box, above #picked)
+ *     <ul id="picked"></ul>                                         (the picked list, above #answer)
  *   <pre id="answer" data-header="rethink <slug> round <n>" data-session="<slug>-<YYYYMMDDHHMMSS>"></pre>
  *   <p id="answer-status"></p>
  *   <button id="copy">Copy</button>
+ *   </div>
  *   <pre id="brief">…</pre> <button data-copy="brief">Copy</button>   (final page only)
  *   <pre id="next">…</pre> <button data-copy="next">Copy</button>     (final page, a caller option)
  *   a JSON script block with id="grill-strings": {"met": "…", …}   (optional, see page.md)
@@ -37,10 +45,8 @@
  * Sets: .picked on each picked choice's label and its [data-pick] card or panel · data-multi on a section with more
  * than one pick, and the "multi" string in its .multi line (added before the Other field, empty
  * otherwise) · data-state="pending|met|unmet" on a conditional section and its .cond ·
- * data-off on a section whose condition does not hold (unmet) and whose "answer anyway" toggle is
- * off: its choices disabled, its panels not clickable, its Other still usable. A pending section
- * stays usable. · a label.anyway toggle after the .cond of each conditional section, hidden
- * unless the section is unmet: on, it enables the choices for a fallback answer · on #copy after
+ * data-off on a section whose condition does not hold (unmet): CSS dims it, but its choices stay
+ * clickable, and a pick there is an early answer · on #copy after
  * each click, for 1.5 s: data-state="copied" with the "copied" string, or data-state="selected"
  * with the "selected" string when the clipboard failed and the answer text stays selected · the
  * same on each button[data-copy], which copies the element with the id it names · data-left="<n>"
@@ -54,6 +60,11 @@
  * "howNext" when the direction zone has data-contested or a pick that is not the recommendation
  * has data-turn, else "ends". A plain letter that is not the recommendation still ends the grill.
  *
+ * The reading: one td.fixcell per row of #reading, with an input.fix (the "fixRow" placeholder) in
+ * each tr[data-row]. While Q1 has B among its picks, #reading moves under the last option card of
+ * Q1, opens, and gets data-fixing. Else it goes back to its place in the tail. While Q1 = B, its
+ * answer line joins the Other text and each filled correction: "1 no: <text> · row <n>: <fix>".
+ *
  * Collapse: the head (the first child) of each section gets data-qhead, role="button", a tab stop,
  * aria-expanded and a leading span.qcaret ("▾" open, "▸" collapsed). A click on the head, or Enter
  * or Space on it, toggles data-collapsed on the section. A click on a term, a link, a button or a
@@ -62,6 +73,16 @@
  * collapsed section shows only its head and its .qbar. Every section starts open, and nothing but
  * the user's click collapses it: no pick, no load. A section with data-settled and no saved entry
  * gets its recommendation picked on load, and it stays open. In Focus Mode the head does not toggle.
+ * A section inside .defaults has no collapse of its own.
+ *
+ * The default block: the head of each .defaults (its first child) is the one switch of the block,
+ * like a question head, and toggles data-closed on it. The block starts closed. An ol.dlist after
+ * the head lists each section of the block: "<head text> — <the pick, or the byDefault string with
+ * the .name of the recommendation>", linked to "#q<n>". The closed block shows its head and the
+ * list. The open block shows its head and its sections. A hash link to a section of the block
+ * opens it. The #accept box holds a button.accept (the "accept" string) and a list of each section
+ * of a block with no answer, a data-rec, and a condition that is not unmet. A click picks each
+ * recommendation. With no such section the box is hidden.
  *
  * Focus Mode: a .focusbar before the first zone, with a button.focus-toggle ("focusOn" or
  * "focusOff"). On, it sets data-focus on <html> and shows one section at a time: data-current on
@@ -69,17 +90,21 @@
  * pick never moves on: the user may pick more than one option, or fix a misclick, and then clicks
  * Next. A pick of a data-text option puts the focus in the Other field. Next
  * goes to the next question with no answer, else to the next question. Back goes to the question
- * before. A question whose condition does not hold is skipped. With no question left, the
- * position line reads "focusDone" and the answer block scrolls into view. Off shows every section
+ * before. A question whose condition does not hold is skipped. The sections of a default block are
+ * steps like the others. The elements right before the current section, back to the section
+ * before it (a zone heading and line, a part heading, the head and list of a default block), get
+ * data-lead and show. Every other element of a zone or a block that is no section hides, and so
+ * does the .tail. With no question left, the position line reads "focusDone", <html> gets
+ * data-done, the .tail shows, and the answer block scrolls into view. Off shows every section
  * again. The answers stay as they are in both views. grill.js adds one <style> with only the
- * display rules of the collapse and of Focus Mode.
+ * display rules of the collapse, of the default block and of Focus Mode.
  *
- * Saves the picks, the Other texts and the "answer anyway" toggles in localStorage after each
+ * Saves the picks, the Other texts and the reading corrections in localStorage after each
  * change, under the key "grill:<data-session>:<data-header>" of #answer, and restores them on
  * load. Loading drops the other rounds of the same session and any key older than 30 days. A page
  * whose #answer has no data-session saves nothing.
  *
- * The 25 interface strings come from the #grill-strings block. A missing or broken block, or a
+ * The 27 interface strings come from the #grill-strings block. A missing or broken block, or a
  * missing key, falls back to the English default in STRINGS.
  */
 (function () {
@@ -102,7 +127,9 @@
     ends: "Paste this: the grill ends",
     multi: "Picked {k}, this question needs 1. The next round compares {p}.",
     compares: "Paste this: the grill goes on, the next round compares your picks in {q}",
-    answerAnyway: "Answer anyway",
+    byDefault: "default: {a}",
+    accept: "Accept the other defaults ({n})",
+    fixRow: "Correct row {n}",
     noPick: "no answer yet",
     focusOn: "Focus Mode",
     focusOff: "Show all questions",
@@ -136,27 +163,25 @@
 
   function choices(s) {
     return Array.prototype.slice.call(s.querySelectorAll('input[type="checkbox"], input[type="radio"]'))
-      .filter(function (r) { return !r.closest(".anyway"); });
+      .filter(function (r) { return !r.closest("#reading"); });
   }
   function picks(s) {
     return choices(s).filter(function (r) { return r.checked; }).map(function (r) { return r.value; });
   }
+  // The Other text, and for Q1 = B each filled correction of the reading with its row number.
   function other(s) {
     var o = s.querySelector(".other");
-    return o ? o.value.trim() : "";
-  }
-  function anyway(s) {
-    var a = s.querySelector(".anyway input");
-    return !!(a && a.checked);
-  }
-  function usable(s) {
-    return s._state !== "unmet" || anyway(s);
+    var parts = [o ? o.value.trim() : ""];
+    if (s === q1 && fixing()) parts = parts.concat(fixes().map(function (f) {
+      return "row " + f.row + ": " + f.text;
+    }));
+    return parts.filter(Boolean).join(" · ");
   }
   function isOpen(s) {
     return s._state === "met" && !picks(s).length && !other(s);
   }
   function answered(s) {
-    return !!other(s) || (!!picks(s).length && usable(s));
+    return !!other(s) || !!picks(s).length;
   }
 
   // The state of a conditional question: "met", or ["pending"|"unmet", reason]. Chains cascade.
@@ -179,19 +204,54 @@
     return hit ? ["met", ""] : ["unmet", t("picked", { n: m[1], p: p[0] })];
   }
 
-  function toggle(s) {
-    var a = s.querySelector(".anyway");
-    if (a || !s.dataset.if) return a;
-    a = document.createElement("label");
-    a.className = "anyway";
-    var box = document.createElement("input");
-    box.type = "checkbox";
-    box.addEventListener("change", paint);
-    a.appendChild(box);
-    a.appendChild(document.createTextNode(" " + t("answerAnyway")));
-    var c = s.querySelector(".cond");
-    if (c) c.insertAdjacentElement("afterend", a); else s.insertBefore(a, s.firstChild);
-    return a;
+  // The reading: a correction field per row, shown under Q1 while Q1 has B among its picks.
+  var q1 = byNum["1"], reading = document.getElementById("reading"), readingHome = null;
+  function fixInputs() {
+    return reading ? Array.prototype.slice.call(reading.querySelectorAll("tr[data-row] input.fix")) : [];
+  }
+  function fixes() {
+    return fixInputs().map(function (i) {
+      return { row: i.closest("tr").dataset.row, text: i.value.replace(/\s+/g, " ").trim() };
+    }).filter(function (f) { return f.text; });
+  }
+  function fixing() {
+    return !!(q1 && reading && picks(q1).indexOf("B") >= 0);
+  }
+  function setupReading() {
+    if (!reading) return;
+    readingHome = document.createComment("reading");
+    reading.parentNode.insertBefore(readingHome, reading);
+    reading.querySelectorAll("tr").forEach(function (tr) {
+      var cell = document.createElement(tr.parentNode.tagName === "THEAD" ? "th" : "td");
+      cell.className = "fixcell";
+      if (tr.dataset.row !== undefined) {
+        var i = document.createElement("input");
+        i.type = "text";
+        i.className = "fix";
+        i.placeholder = t("fixRow", { n: tr.dataset.row });
+        i.addEventListener("input", paint);
+        cell.appendChild(i);
+      }
+      tr.appendChild(cell);
+    });
+  }
+  function placeReading() {
+    if (!reading || !q1) return;
+    var on = fixing();
+    if (on && !q1.contains(reading)) {
+      var cards = q1.querySelectorAll(".opt");
+      if (!cards.length) cards = q1.querySelectorAll("label");
+      var last = cards[cards.length - 1];
+      var o = q1.querySelector(".other");
+      if (last && last.parentNode) last.insertAdjacentElement("afterend", reading);
+      else if (o) o.parentNode.insertBefore(reading, o);
+      else q1.appendChild(reading);
+      reading.open = true;
+    } else if (!on && q1.contains(reading)) {
+      readingHome.parentNode.insertBefore(reading, readingHome.nextSibling);
+      reading.open = false;
+    }
+    if (on) reading.dataset.fixing = ""; else delete reading.dataset.fixing;
   }
 
   function multiLine(s, p) {
@@ -219,13 +279,10 @@
           c.textContent = c.dataset.base + " · " +
             (st[0] === "met" ? t("met") : st[0] === "unmet" ? t("unmet") + st[1] : t("pending"));
         }
-        toggle(s).hidden = st[0] !== "unmet";
       }
-      var off = !usable(s);
-      if (off) s.dataset.off = ""; else delete s.dataset.off;
+      if (st[0] === "unmet") s.dataset.off = ""; else delete s.dataset.off;
       var p = picks(s);
       choices(s).forEach(function (r) {
-        r.disabled = off;
         var l = r.closest("label");
         if (l) l.classList.toggle("picked", r.checked);
       });
@@ -235,8 +292,10 @@
       if (p.length > 1) s.dataset.multi = ""; else delete s.dataset.multi;
       multiLine(s, p);
     });
+    placeReading();
     zones();
     marks();
+    defaultLists();
     pickedList();
     answer();
     status();
@@ -255,9 +314,11 @@
     if (!storeKey) return;
     var data = {};
     qs.forEach(function (s) {
-      var o = s.querySelector(".other"), p = picks(s), a = s._state === "unmet" && anyway(s);
-      if (!p.length && !(o && o.value) && !a && s.dataset.settled === undefined) return;
-      data[s.dataset.q] = { p: p, o: o ? o.value : "", a: a };
+      var o = s.querySelector(".other"), p = picks(s);
+      var f = s === q1 ? fixInputs().map(function (i) { return i.value; }) : [];
+      var hasFix = f.some(function (v) { return v; });
+      if (!p.length && !(o && o.value) && !hasFix && s.dataset.settled === undefined) return;
+      data[s.dataset.q] = hasFix ? { p: p, o: o ? o.value : "", f: f } : { p: p, o: o ? o.value : "" };
     });
     try {
       if (Object.keys(data).length) localStorage.setItem(storeKey, JSON.stringify({ t: Date.now(), q: data }));
@@ -296,7 +357,9 @@
       choices(s).forEach(function (r) { r.checked = p.indexOf(r.value) >= 0; });
       var o = s.querySelector(".other");
       if (o && typeof d.o === "string") o.value = d.o;
-      if (d.a && s.dataset.if) toggle(s).querySelector("input").checked = true;
+      if (s === q1 && Array.isArray(d.f)) fixInputs().forEach(function (i, k) {
+        if (typeof d.f[k] === "string") i.value = d.f[k];
+      });
     });
   }
 
@@ -337,7 +400,7 @@
       var p = picks(s);
       if (isOpen(s)) left++;
       else if (answered(s)) {
-        if (other(s)) text = true;
+        if (other(s) || (s === q1 && fixing())) text = true;
         else if (p.length > 1) multi.push("Q" + s.dataset.q);
         else if (p[0] !== s.dataset.rec && s.querySelector('.opt[data-turn][data-pick="' + p[0] + '"]')) turn = true;
       }
@@ -347,9 +410,8 @@
       : text ? t("readBack") : contested || turn ? t("howNext") : t("ends");
   }
 
-  // The answer block: one line per answered question. A block that is not usable writes no pick
-  // line, but its Other text still writes one. An Other text wins over a pick. More than one pick
-  // writes the letters only.
+  // The answer block: one line per answered question, an early answer too. An Other text wins over
+  // a pick. More than one pick writes the letters only.
   function answer() {
     var out = document.getElementById("answer");
     if (!out) return;
@@ -357,7 +419,7 @@
     qs.forEach(function (s) {
       var n = s.dataset.q, o = other(s), p = picks(s);
       if (o) lines.push(n + " no: " + o.replace(/\s*\n\s*/g, " "));
-      else if (p.length && usable(s))
+      else if (p.length)
         lines.push(n + " " + (p.length === 1 && p[0] === s.dataset.rec ? "yes"
           : p.map(function (x) { return x.toLowerCase(); }).join(",")));
     });
@@ -385,7 +447,7 @@
   function pickText(s) {
     var o = other(s), p = picks(s);
     if (o) return "Other: " + clean(o);
-    if (p.length && usable(s)) return p.map(function (x) { return nameOf(s, x); }).join(" / ");
+    if (p.length) return p.map(function (x) { return nameOf(s, x); }).join(" / ");
     return "";
   }
   function pickedList() {
@@ -403,7 +465,6 @@
 
   // A click on a card or panel toggles its choice.
   function choose(s, value) {
-    if (s.dataset.off !== undefined) return;
     var added = false;
     choices(s).forEach(function (r) {
       if (r.value === value) { r.checked = !r.checked; added = r.checked; }
@@ -411,30 +472,37 @@
     picked(s, value, added);
   }
 
+  // A head that folds what follows it: a click, or Enter or Space, calls toggle.
+  function switchHead(head, toggle) {
+    head.setAttribute("role", "button");
+    head.tabIndex = 0;
+    var caret = document.createElement("span");
+    caret.className = "qcaret";
+    caret.setAttribute("aria-hidden", "true");
+    head.insertBefore(caret, head.firstChild);
+    head.addEventListener("click", function (e) {
+      // A term, a link, a button or a field in the head is not a toggle.
+      var hit = e.target.closest && e.target.closest("details, summary, a, button, input, textarea, label");
+      if (hit && head.contains(hit)) return;
+      toggle();
+    });
+    head.addEventListener("keydown", function (e) {
+      if (e.target !== head || (e.key !== "Enter" && e.key !== " ")) return;
+      e.preventDefault();
+      toggle();
+    });
+    return caret;
+  }
+
   // The collapse: a click on the head toggles it. The head and the .qbar stay, the rest hides.
+  // A section of a default block folds only with its block.
   function bar(s) {
     var head = s.firstElementChild, caret = null;
-    function toggle() {
-      if (!focusing()) collapse(s, s.dataset.collapsed === undefined);
-    }
+    if (s.closest(".defaults")) return;
     if (head) {
       head.dataset.qhead = "";
-      head.setAttribute("role", "button");
-      head.tabIndex = 0;
-      caret = document.createElement("span");
-      caret.className = "qcaret";
-      caret.setAttribute("aria-hidden", "true");
-      head.insertBefore(caret, head.firstChild);
-      head.addEventListener("click", function (e) {
-        // A term, a link, a button or a field in the head is not a toggle.
-        var hit = e.target.closest && e.target.closest("details, summary, a, button, input, textarea, label");
-        if (hit && head.contains(hit)) return;
-        toggle();
-      });
-      head.addEventListener("keydown", function (e) {
-        if (e.target !== head || (e.key !== "Enter" && e.key !== " ")) return;
-        e.preventDefault();
-        toggle();
+      caret = switchHead(head, function () {
+        if (!focusing()) collapse(s, s.dataset.collapsed === undefined);
       });
     }
     var b = document.createElement("div");
@@ -451,6 +519,7 @@
   }
   function bars() {
     qs.forEach(function (s) {
+      if (!s._bar) return;
       var on = s.dataset.collapsed !== undefined;
       s._bar.line.textContent = pickText(s) || t("noPick");
       s._bar.bar.hidden = !on;
@@ -459,13 +528,94 @@
     });
   }
 
+  // The default block folds as a whole. Closed, it lists each question and its answer or default.
+  var blocks = Array.prototype.slice.call(document.querySelectorAll(".defaults"));
+  function inBlock(s) {
+    return qs.filter(function (x) { return x.closest(".defaults") === s; });
+  }
+  function headText(s) {
+    var head = s.firstElementChild;
+    if (!head) return "Q" + s.dataset.q;
+    var copy = head.cloneNode(true);
+    copy.querySelectorAll(".cond, .qcaret").forEach(function (el) { el.remove(); });
+    copy.querySelectorAll("details").forEach(function (d) {
+      var sum = d.querySelector("summary");
+      d.replaceWith(document.createTextNode(sum ? sum.textContent : ""));
+    });
+    return clean(copy.textContent);
+  }
+  function defaultText(s) {
+    return s.dataset.rec ? t("byDefault", { a: nameOf(s, s.dataset.rec) }) : t("noPick");
+  }
+  function openBlock(b, on) {
+    if (on) delete b.dataset.closed; else b.dataset.closed = "";
+    if (b._caret) b._caret.textContent = on ? "▾" : "▸";
+    if (b.firstElementChild) b.firstElementChild.setAttribute("aria-expanded", on ? "true" : "false");
+  }
+  function setupBlocks() {
+    blocks.forEach(function (b) {
+      var head = b.firstElementChild;
+      if (head && head.matches("section.q")) head = null;
+      if (head) head.dataset.dhead = "";
+      if (head) b._caret = switchHead(head, function () {
+        if (!focusing()) openBlock(b, b.dataset.closed !== undefined);
+      });
+      var list = document.createElement("ol");
+      list.className = "dlist";
+      if (head) head.insertAdjacentElement("afterend", list); else b.insertBefore(list, b.firstChild);
+      b._list = list;
+      openBlock(b, false);
+    });
+  }
+  function itemLink(s, text) {
+    var li = document.createElement("li"), a = document.createElement("a");
+    a.href = "#" + (s.id || "q" + s.dataset.q);
+    a.textContent = headText(s) + " — " + text;
+    li.appendChild(a);
+    return li;
+  }
+  var acceptBox = document.getElementById("accept"), acceptBtn = null, acceptList = null;
+  function waiting() {
+    return blocks.reduce(function (all, b) { return all.concat(inBlock(b)); }, []).filter(function (s) {
+      return !answered(s) && s._state !== "unmet" && s.dataset.rec;
+    });
+  }
+  function setupAccept() {
+    if (!acceptBox) return;
+    acceptBtn = document.createElement("button");
+    acceptBtn.type = "button";
+    acceptBtn.className = "accept";
+    acceptBtn.addEventListener("click", function () {
+      waiting().forEach(function (s) {
+        choices(s).forEach(function (r) { r.checked = r.value === s.dataset.rec; });
+      });
+      paint();
+    });
+    acceptList = document.createElement("ul");
+    acceptBox.appendChild(acceptBtn);
+    acceptBox.appendChild(acceptList);
+  }
+  function defaultLists() {
+    blocks.forEach(function (b) {
+      if (!b._list) return;
+      b._list.textContent = "";
+      inBlock(b).forEach(function (s) { b._list.appendChild(itemLink(s, pickText(s) || defaultText(s))); });
+    });
+    if (!acceptBtn) return;
+    var list = waiting();
+    acceptList.textContent = "";
+    list.forEach(function (s) { acceptList.appendChild(itemLink(s, defaultText(s))); });
+    acceptBtn.textContent = t("accept", { n: list.length });
+    acceptBox.hidden = !list.length;
+  }
+
   // Focus Mode: one section at a time.
   var root = document.documentElement, current = null, nav = null;
   function focusing() {
     return root.dataset.focus !== undefined;
   }
   function steps() {
-    return qs.filter(function (s) { return s._state !== "unmet" || anyway(s); });
+    return qs.filter(function (s) { return s._state !== "unmet"; });
   }
   function after(s, test) {
     var list = steps(), i = list.indexOf(s);
@@ -505,12 +655,30 @@
     document.querySelectorAll(".zone[data-zone]").forEach(function (z) {
       if (z.contains(s)) z.dataset.current = ""; else delete z.dataset.current;
     });
+    delete root.dataset.done;
+    lead(s);
     if (!nav) makeNav();
     s.appendChild(nav);
     var list = steps(), i = list.indexOf(s);
     nav._pos.textContent = t("position", { i: i + 1, n: list.length });
     nav._back.disabled = i <= 0;
     s.scrollIntoView({ block: "start" });
+  }
+  // The elements right before a section, back to the section before it, show with it: a zone
+  // heading and line, a part heading, the head and list of a default block.
+  function lead(s) {
+    document.querySelectorAll("[data-lead]").forEach(function (el) { delete el.dataset.lead; });
+    var el = s;
+    while (el) {
+      var prev = el.previousElementSibling;
+      while (prev && !prev.matches("section.q, .defaults, .focusbar")) {
+        prev.dataset.lead = "";
+        prev = prev.previousElementSibling;
+      }
+      var up = el.parentNode;
+      if (prev || !up || !up.matches || !up.matches(".defaults")) break;
+      el = up;
+    }
   }
   function advance() {
     if (!current) return;
@@ -520,6 +688,7 @@
       n = i >= 0 && i < list.length - 1 ? list[i + 1] : null;
     }
     if (n) { show(n); return; }
+    root.dataset.done = "";
     nav._pos.textContent = t("focusDone");
     if (answerEl) answerEl.scrollIntoView({ block: "center" });
   }
@@ -530,6 +699,7 @@
       show(list.filter(function (c) { return !answered(c); })[0] || list[0] || qs[0]);
     } else {
       delete root.dataset.focus;
+      delete root.dataset.done;
       qs.forEach(function (x) { delete x.dataset.current; });
       document.querySelectorAll(".zone[data-current]").forEach(function (z) { delete z.dataset.current; });
       if (nav && nav.parentNode) nav.parentNode.removeChild(nav);
@@ -574,7 +744,16 @@
     ".qbar[hidden] { display: none }\n" +
     "section.q > [data-qhead] { cursor: pointer }\n" +
     "html[data-focus] section.q > [data-qhead] { cursor: auto }\n" +
-    "html[data-focus] .qcaret, html[data-focus] .qbar { display: none }";
+    "html[data-focus] .qcaret, html[data-focus] .qbar { display: none }\n" +
+    "html:not([data-focus]) .defaults[data-closed] > section.q { display: none }\n" +
+    "html:not([data-focus]) .defaults:not([data-closed]) > .dlist { display: none }\n" +
+    ".defaults > [data-dhead] { cursor: pointer }\n" +
+    "html[data-focus] .defaults > [data-dhead] { cursor: auto }\n" +
+    "html[data-focus] .zone[data-zone] > :not(section.q):not(.defaults):not([data-lead]),\n" +
+    "html[data-focus] .defaults > :not(section.q):not([data-lead]) { display: none }\n" +
+    "html[data-focus]:not([data-done]) .tail { display: none }\n" +
+    "#accept[hidden] { display: none }\n" +
+    "#reading:not([data-fixing]) .fixcell { display: none }";
   document.head.appendChild(style);
   var focusBtn = document.createElement("button");
   focusBtn.type = "button";
@@ -589,8 +768,11 @@
   window.addEventListener("hashchange", function () {
     var target = document.getElementById(location.hash.slice(1));
     var s = target && target.closest && target.closest("section.q[data-q]");
-    if (s && focusing()) show(s);
-    else if (s) collapse(s, false);
+    if (!s) return;
+    if (focusing()) { show(s); return; }
+    var b = s.closest(".defaults");
+    if (b) openBlock(b, true); else collapse(s, false);
+    s.scrollIntoView({ block: "start" });
   });
 
   // A copy button copies the text of one element: #copy copies #answer, and a
@@ -632,6 +814,9 @@
     if (out) wire(btn, out);
   });
 
+  setupReading();
+  setupBlocks();
+  setupAccept();
   restore();
   paint();
   bars();

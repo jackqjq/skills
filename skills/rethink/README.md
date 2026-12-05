@@ -202,11 +202,15 @@ A decision not to build can be as valuable as a well-defined implementation plan
 
 The agent investigates relevant facts before asking questions. Then every round climbs the same ladder:
 
-1. **The intentions.** One table with one row per intention. Its columns are the intention, its goals and its non-goals, and each item is marked as said by the user or inferred by the agent. A goal is an outcome the user can see, never a how. Every row and every item has a number, so the user can point at it. The table holds only the direction: the user confirms or corrects it, and never has to settle a case against an item here.
+1. **The intentions.** One table with one row per intention. Its columns are the intention, its goals and its non-goals, and each item is marked as said by the user or inferred by the agent. A goal is an outcome the user can see, never a how. Every row and every item has a number, so the user can point at it. The table holds only the direction: the user answers Yes or No, and never has to settle a case against an item here.
+
+    The agent still writes its full reading in every round: one row per sentence of the request in round 1, and one row per new answer later, "you said X → I read it as Y". With Yes, the reading stays folded at the end of the page. With No, it opens under the intentions at once, with one correction field per row. No extra round is needed.
     
-2. **The reading.** Did the agent read the user right? It only restates. In the first round, this covers the request in the agent's words and the problem: its boundaries, frequency, impact, and cost of inaction. In a later round, each row reads back one new answer: "you said X → I read it as Y". It does not ask whether the direction is good.
+2. **The re-asked decisions.** A decided question comes back only when its parent question or its intention changed, with the old answer shown.
     
-3. **The challenges.** The agent looks for the strongest case against each intention and each goal before it looks for support. Each assumption and each non-goal carries one looked-up fact. A case becomes a challenge only with material: a looked-up fact, or another way that serves the intention better. The challenge is its own question, and it names the item it opposes, at most one per item. Each case that fails, and each assumption with no question, goes in a folded summary at the end of the page, written as why the item holds. The other ways, doing nothing and deleting something included, are answers the user can pick, each with its own strongest case against it.
+3. **My proposals.** At most three questions that come from the agent, not from the user's words: what to delete, what an expert of the field would do, and how the plan fails. A proposal with no looked-up fact carries a `guess` mark.
+    
+4. **The challenges.** The agent looks for the strongest case against each intention and each goal before it looks for support. Each assumption and each non-goal carries one looked-up fact. A case becomes a challenge only with material: a looked-up fact, or another way that serves the intention better. The challenge is its own question, and it names the item it opposes, at most one per item. Each case that fails, and each assumption with no question, goes in a folded summary at the end of the page, written as why the item holds. The other ways, doing nothing and deleting something included, are answers the user can pick, each with its own strongest case against it.
     
 
 The recommendation follows the facts. When a fact goes against the user's proposal, the agent recommends the alternative, and the proposal stays as a choice in the user's own words.
@@ -275,11 +279,19 @@ Each question needs one answer, but the user may pick more than one way when in 
 
 A multi-pick is not a decision. The next round puts that question at the top as a comparison: the picked ways drawn side by side, and a tradeoff table of cost, risk, reversibility, and what each way blocks, with a looked-up fact in each cell. The agent recommends one way, sometimes a combined way, and the user picks one. Questions that rest on a multi-picked question stay pending until then.
 
-### Answer Anyway
+### The Plan Block
 
-A question that rests on another answer shows its condition. While the parent is unanswered, the condition is pending, and the question stays usable. When the parent's answer rules the question out, its choices are disabled, and an "answer anyway" toggle enables them. The Other field always stays usable.
+The page opens with one sentence that holds the core idea and the outcome, and one drawing of the whole proposal: a wireframe, a flow or a timeline. Each part of the drawing links to the question that decides it, and shows whether it is decided or open.
 
-An answer given under the toggle is a fallback. It applies only if the parent answer changes later, and the brief records it as "if Q<x> becomes <p>, Q<y> = <q>".
+### The Default Block
+
+A how question that changes a goal, spends money, cannot be undone, or must be tried by hand starts open. Every other how question goes into one block, which starts folded as a whole. The folded block lists each question with the agent's default answer. Opened, every question shows its full reasons, and the user can change any answer. One button, "accept the other defaults", answers the rest with the defaults. Folding is presentation only: a question nobody answered stays unanswered.
+
+### Early Answers
+
+A question that rests on another answer shows its condition. While the parent is unanswered, the condition is pending, and the question stays usable. When the parent's answer rules the question out, its choices are dimmed, but the user can still click them. The Other field always stays usable.
+
+Such an answer is an early answer. It is not a vote for its condition. It carries over: a later round does not ask the question again, and the answer applies once the condition is met. If the condition is still not met at the end, the brief records it as "if Q<x> becomes <p>, Q<y> = <q>".
 
 ### Review Mode
 
@@ -338,7 +350,7 @@ Non-goals: <what the user does not want>
 Conditions: <conditions that must hold>
 Decided:
 - <one line per question: the question, then the answer>
-- <one line per fallback answer: if Q<x> becomes <p>, Q<y> = <q>>
+- <one line per early answer whose condition is not met: if Q<x> becomes <p>, Q<y> = <q>>
 Left open:
 - <each how question with no answer>
 ```
