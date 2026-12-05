@@ -62,13 +62,15 @@ Complexity must justify its existence.
 
 Intent is not something to establish once and assume forever.
 
-Every round begins by revisiting the shared understanding of intent. New answers, evidence, and insights may change what the user actually wants.
+Every round begins with the direction part: the agent reads the request or the new answers back, aligns on each intention with its assumptions, goals and non-goals, and challenges the direction before it asks any how question. New answers, evidence, and insights may change what the user actually wants.
 
 When intent changes, revisit decisions that depend on the previous intent.
 
 ### 8. Challenge Without Taking Over
 
 The agent should challenge the user's assumptions, proposals, and previous decisions when warranted.
+
+A challenge needs material: a looked-up fact against an intention, an assumption, a goal or a non-goal, or another way that serves the intention better. The recommendation follows the facts. When a fact goes against the user's proposal, the agent recommends the alternative. Without such a fact, the agent does not oppose.
 
 However, challenging a decision is not the same as overturning it.
 
@@ -84,17 +86,15 @@ The thinking process moves from understanding the problem to deciding whether an
 Request
    │
    ▼
-Understand the Problem
-   │
-   ▼
-Align on Intent ◄──────────────────┐
+Read the Request Back ◄────────────┐
    │                               │
    ▼                               │
-Question Assumptions                │
+Align on Goals and Non-goals       │
    │                               │
    ▼                               │
-Explore Alternatives                │
+Challenge the Direction            │
    │                               │
+   ├── contested ── Restate ───────┤
    ▼                               │
 Delete                             │
    │                               │
@@ -118,20 +118,18 @@ Decision
    └── Do not build
 ```
 
-This is a reasoning hierarchy, not a rigid sequence of conversational turns. Multiple steps may be explored within the same round, provided downstream questions remain conditional on their upstream decisions.
+This is a reasoning hierarchy, not a rigid sequence of conversational turns. Multiple steps may be explored within the same round, provided downstream questions remain conditional on their upstream decisions. The one exception: when a challenge recommends leaving the user's proposal, the direction is contested, and the round asks no how question. The how of the chosen direction comes in the next round.
 
 |Stage|Fundamental question|
 |---|---|
-|Understand|What is the actual problem, and what is its impact?|
-|Align|What outcome are we trying to achieve?|
-|Question|Are the assumptions and requirements valid?|
-|Explore|What other ways could achieve the same intent?|
+|Read back|Did the agent restate the request and the problem right?|
+|Align|Which intentions are we after, and which assumptions, goals and non-goals sit behind each one?|
+|Challenge|Which looked-up fact goes against an intention, an assumption, a goal or a non-goal, and which other way serves the intention better?|
 |Delete|What can we remove or avoid building?|
 |Simplify|What is the simplest sufficient solution?|
 |Design|How should the remaining solution work?|
 |Automate|Which necessary steps can be handled automatically?|
 |Restate|What would the request look like given these recommendations?|
-|Recheck|Does our current understanding of intent still hold?|
 
 ### Upstream Decisions Govern Downstream Decisions
 
@@ -172,11 +170,11 @@ A grill is successful when:
     
 - Trade-offs are explicit.
     
-- Required decisions have been resolved by the user.
+- Direction decisions have been resolved by the user.
     
 - The outcome reflects the user's decisions rather than the agent's unconfirmed recommendations.
     
-- Any remaining uncertainty or unresolved optional questions are documented.
+- Any remaining uncertainty or unresolved how questions are documented.
     
 - If work is needed, the resulting request is actionable and verifiable.
     
@@ -200,49 +198,49 @@ A decision not to build can be as valuable as a well-defined implementation plan
 
 ## How It Works
 
-### Round 1 — Understand the Problem
+### The Direction Part — Every Round
 
-The agent investigates relevant facts before asking questions.
+The agent investigates relevant facts before asking questions. Then every round climbs the same ladder:
 
-The first round establishes:
-
-- The problem and its boundaries, frequency, impact, and cost of inaction.
+1. **The intentions.** One table with one row per intention. Its columns are the intention, its goals and its non-goals, and each item is marked as said by the user or inferred by the agent. A goal is an outcome the user can see, never a how. Every row and every item has a number, so the user can point at it. The table holds only the direction: the user confirms or corrects it, and never has to settle a case against an item here.
     
-- The underlying intent, expressed in one sentence.
+2. **The reading.** Did the agent read the user right? It only restates. In the first round, this covers the request in the agent's words and the problem: its boundaries, frequency, impact, and cost of inaction. In a later round, each row reads back one new answer: "you said X → I read it as Y". It does not ask whether the direction is good.
     
-- Explicit and implicit assumptions, with evidence for or against them.
-    
-- Alternative approaches, including doing nothing and deleting existing functionality.
-    
-- Conditional questions about deletion, simplification, implementation, and automation.
+3. **The challenges.** The agent looks for the strongest case against each intention and each goal before it looks for support. Each assumption and each non-goal carries one looked-up fact. A case becomes a challenge only with material: a looked-up fact, or another way that serves the intention better. The challenge is its own question, and it names the item it opposes, at most one per item. Each case that fails, and each assumption with no question, goes in a folded summary at the end of the page, written as why the item holds. The other ways, doing nothing and deleting something included, are answers the user can pick, each with its own strongest case against it.
     
 
-The agent can recommend a direction, but must explain why.
+The recommendation follows the facts. When a fact goes against the user's proposal, the agent recommends the alternative, and the proposal stays as a choice in the user's own words.
 
-### Subsequent Rounds — Recheck and Refine
-
-Every subsequent round begins with an intent recheck.
-
-The agent interprets new answers, identifies the assumptions behind those interpretations, examines relevant facts, and restates its current understanding of the intent.
+From the second round, the direction part shows what changed since the last round. A line under the header counts the new, changed and deleted items and says where they are. Each changed item and question carries a mark, a changed text shows its old words struck through, and unchanged items are dimmed. The user never rereads the same content to find the change.
 
 If the intent has changed, dependent decisions are revisited. Previously established rules and foundational decisions remain subject to their explicit reopening requirements.
 
-Unresolved optional questions carry forward when they remain relevant.
+### The How — Only Once the Direction Holds
 
-### Required and Optional Questions
+When no challenge recommends leaving the user's proposal, the same round goes on to conditional questions about deletion, simplification, implementation, and automation.
 
-Each round separates questions into two zones.
+When a challenge does recommend leaving it, the direction is contested. That round asks no how question. The how of the chosen direction comes in the next round.
 
-**Required questions**
+Unresolved how questions carry forward when they remain relevant.
 
-- Intent confirmation or recheck.
+### Direction and How Questions
+
+Each round separates questions into two zones. A zone name says what the zone does, not whether answering is a duty.
+
+**Direction questions**
+
+- The intentions, with their assumptions, goals and non-goals.
+    
+- The reading of the request or the new answers.
+    
+- Challenges of the direction.
     
 - Open foundational decisions.
     
 
-These must be resolved before the grill can conclude.
+The other questions rest on these. They must be resolved before the grill can conclude.
 
-**Optional questions**
+**How questions**
 
 - Implementation details.
     
@@ -251,7 +249,7 @@ These must be resolved before the grill can conclude.
 - Other conditional decisions.
     
 
-The user may leave these unanswered. Unanswered questions are not treated as accepted recommendations.
+These shape the brief. The user may answer them over several rounds. Unanswered questions are not treated as accepted recommendations, and each zone shows how many are still open.
 
 This allows a round to explore many related decisions without forcing the user to resolve everything at once.
 
@@ -259,7 +257,7 @@ This allows a round to explore many related decisions without forcing the user t
 
 Each round ends with a proposed restatement, written as though all recommendations were accepted.
 
-This gives the user a concrete view of where the current recommendations would lead.
+This gives the user a concrete view of where the current recommendations would lead. Each value from an unanswered question is marked "(recommended, open)".
 
 The proposed restatement is not a final decision. It becomes authoritative only after the user's actual answers have been incorporated.
 
@@ -269,17 +267,46 @@ By default, each round is presented as an interactive HTML page.
 
 The page makes it possible to review recommendations, compare alternatives, answer multiple related questions, and understand which questions depend on earlier decisions.
 
-A plain-text interaction is also supported.
-
 The interaction is designed to reduce unnecessary conversational turns without sacrificing explicit decision-making or intent alignment.
+
+### More Than One Pick
+
+Each question needs one answer, but the user may pick more than one way when in doubt. The page then shows a red warning under the question, for example "Picked 2, this question needs 1. The next round compares A, C." The answer line holds the letters only, such as `3 a,c`.
+
+A multi-pick is not a decision. The next round puts that question at the top as a comparison: the picked ways drawn side by side, and a tradeoff table of cost, risk, reversibility, and what each way blocks, with a looked-up fact in each cell. The agent recommends one way, sometimes a combined way, and the user picks one. Questions that rest on a multi-picked question stay pending until then.
+
+### Answer Anyway
+
+A question that rests on another answer shows its condition. While the parent is unanswered, the condition is pending, and the question stays usable. When the parent's answer rules the question out, its choices are disabled, and an "answer anyway" toggle enables them. The Other field always stays usable.
+
+An answer given under the toggle is a fallback. It applies only if the parent answer changes later, and the brief records it as "if Q<x> becomes <p>, Q<y> = <q>".
+
+### Review Mode
+
+```
+/rethink --review [--model <gpt|claude|model name>] [<doc path> | <text>]
+```
+
+A second opinion from a model that does not share the session's bias. In Claude Code the reviewer is `codex exec`. In Codex it is `claude -p`. `--model` picks the side, or a model name of one side. The reviewer runs in its own session, with read-only tools, and judges on its own. When its CLI is missing, the skill stops and says what to install. It never falls back to the same model.
+
+A fresh agent then writes a defense: for each comment, it confirms it, partly confirms it with its own fix, or rebuts it with reasons.
+
+There is no separate result page. Each comment and its defense become one question of a grill round, side by side, with at most three choices: the reviewer's change, the defense's fix, or no change. The recommendation follows the defense. With an open grill, the questions go into its next round. With none, a new grill starts.
+
+With no target, the mode reviews the newest round of the open grill. A review of a document ends with the chosen changes written into the file. A review of text ends with the changed text. A grill never runs a review by itself.
+
+### Plain Text
+
+A plain-text interaction is also supported.
 
 ## Usage
 
 ```
 /rethink <text | path>
+/rethink --review [--model <gpt|claude|model name>] [<doc path> | <text>]
 ```
 
-Pass the request as free text, or as the path of a file that holds it.
+Pass the request as free text, or as the path of a file that holds it. Add `--review` for a cross-model review (*Review Mode*).
 
 Use `rethink` when:
 
@@ -296,7 +323,7 @@ Use `rethink` when:
 - An implementation plan needs to be challenged before execution.
     
 
-Small requests may require only intent confirmation. Complex requests may require several rounds.
+Small requests may require only the goals and the reading. Complex requests may require several rounds.
 
 The depth of the grill should be proportional to the uncertainty and consequences of the decision.
 
@@ -307,18 +334,22 @@ When the user concludes the grill, the agent consolidates the actual decisions i
 ```
 Request: <the request as decided>
 Goal: <desired outcome>
+Non-goals: <what the user does not want>
 Conditions: <conditions that must hold>
 Decided:
 - <one line per question: the question, then the answer>
+- <one line per fallback answer: if Q<x> becomes <p>, Q<y> = <q>>
 Left open:
-- <each optional question with no answer>
+- <each how question with no answer>
 ```
 
-The brief captures the decided request, the intended outcome, the necessary constraints, every decision, and every optional question that stays open.
+The brief captures the decided request, the intended outcome, what is explicitly out, the necessary constraints, every decision, and every how question that stays open.
 
 When the conclusion is not to build, the brief says so.
 
-`rethink` writes no other file and starts no work. What happens next is the user's choice.
+A paste with only plain picks ends the grill, even when a pick is not the recommendation. A letter cannot be misread, so a read-back round would only repeat it. The final page lists each pick that left the recommendation, with the case against it that the user already saw. Only an Other text, a chat remark or a pick of another direction makes another round.
+
+`rethink` writes no other file and starts no work. What happens next is the user's choice. The one exception is a review of a document: it ends with the changes the user chose written into the file, and the brief lists each comment with its outcome.
 
 ## Install
 
@@ -361,7 +392,11 @@ The plugin runs the skill as `/rethink:rethink`. The skills CLI installs it as `
     
 - Design before automating.
     
-- Recheck intent throughout the discussion.
+- Challenge the direction before asking how.
+    
+- Oppose only with a looked-up fact.
+    
+- Read the intent back in every round.
     
 - Preserve the user's ownership of decisions.
     

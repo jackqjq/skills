@@ -2,29 +2,84 @@
  * It owns behaviour only, never the look: it sets classes and data attributes, the page's CSS
  * styles them. The markup contract is in page.md.
  *
- *   <section class="q" data-q="3" data-rec="A" data-if="Q1=A,B">   (data-if optional, one parent)
+ *   <section class="q" data-q="3" data-rec="A" data-if="Q1=A,B">   (data-if optional, one parent,
+ *                                                                     data-settled on a settled Q1 or Q2)
+ *     <div class="qh">Q3 · …title…</div>                             (the head: the first child)
  *     <span class="cond">if Q1 = A or B</span>                      (only with data-if)
- *     <div data-pick="A">…After panel…</div>                         (optional, a click picks A)
- *     <label><input type="radio" name="q3" value="A"> A · …</label>
+ *     <div class="panel" data-pick="A">…After · A drawing…</div>     (the what row, a click picks A)
+ *     <div class="opt" data-pick="A">                                (the option card, one per choice,
+ *                                                                     data-turn when it is another direction,
+ *                                                                     data-text when it needs words in Other)
+ *       <label><input type="checkbox" value="A"><span class="name">A · …</span></label>
+ *       <p class="ln">…</p>                                           (a click on the card picks A)
+ *     </div>
  *     <textarea class="other"></textarea>
  *   </section>
- *   <div class="zone" data-zone="required"><h2>Required <span class="left"></span></h2> …sections… </div>
- *   <div class="zone" data-zone="optional"><h2>Optional: you may leave these unanswered</h2> …sections… </div>
- *   <pre id="answer" data-header="rethink <slug> round <n>"></pre>
+ *     (a bare <label> with its checkbox works the same way)
+ *   <div class="zone" data-zone="direction"><h2>Direction <span class="left"></span></h2> …sections… </div>
+ *   <div class="zone" data-zone="how"><h2>How <span class="left"></span></h2> …sections… </div>
+ *     (data-compact on the direction zone when it holds only Q1 and Q2: CSS only)
+ *     (data-contested on the direction zone when the round writes no how question)
+ *   <span class="val" data-from="3">…a restatement value…</span>   (one per value, its question,
+ *                                                                    also inside a closed details.fold)
+ *   <ul id="picked"></ul>                                           (the picked list, above #answer)
+ *   <pre id="answer" data-header="rethink <slug> round <n>" data-session="<slug>-<YYYYMMDDHHMMSS>"></pre>
+ *   <p id="answer-status"></p>
  *   <button id="copy">Copy</button>
  *   <pre id="brief">…</pre> <button data-copy="brief">Copy</button>   (final page only)
+ *   <pre id="next">…</pre> <button data-copy="next">Copy</button>     (final page, a caller option)
  *   a JSON script block with id="grill-strings": {"met": "…", …}   (optional, see page.md)
  *
- * Sets: .picked on the picked radio's label and its panel · data-state="pending|met|unmet" on a
- * conditional section and its .cond · data-off on a section whose condition does not hold (its
- * radios disabled, its panels not clickable, its Other still usable) · on #copy after each click,
- * for 1.5 s: data-state="copied" with the "copied" string, or data-state="selected" with
- * the "selected" string when the clipboard failed and the answer text stays selected · the same on
- * each button[data-copy], which copies the element with the id it names · data-left="<n>" on each
- * required zone, and its .left text: how many of its answerable questions have no answer yet (a
- * question whose condition does not hold is not answerable).
+ * A question needs one pick. More than one pick is a doubt between ways: the next round compares
+ * them. A click on a picked choice unpicks it. A click on a [data-pick] element toggles its choice,
+ * unless the click is inside a label, details, a, button, input or textarea of that element.
  *
- * The 9 interface strings come from the #grill-strings block. A missing or broken block, or a
+ * Sets: .picked on each picked choice's label and its [data-pick] card or panel · data-multi on a section with more
+ * than one pick, and the "multi" string in its .multi line (added before the Other field, empty
+ * otherwise) · data-state="pending|met|unmet" on a conditional section and its .cond ·
+ * data-off on a section whose condition does not hold (unmet) and whose "answer anyway" toggle is
+ * off: its choices disabled, its panels not clickable, its Other still usable. A pending section
+ * stays usable. · a label.anyway toggle after the .cond of each conditional section, hidden
+ * unless the section is unmet: on, it enables the choices for a fallback answer · on #copy after
+ * each click, for 1.5 s: data-state="copied" with the "copied" string, or data-state="selected"
+ * with the "selected" string when the clipboard failed and the answer text stays selected · the
+ * same on each button[data-copy], which copies the element with the id it names · data-left="<n>"
+ * on each zone, and its .left text: how many of its answerable questions have no answer yet (a
+ * question whose condition is not met is not answerable) · data-open on each .val whose question
+ * has no line in the answer block, and the "openMark" string in its .mark child (empty once
+ * answered) · the #picked list: one <li> per question that has a line in the answer block, in
+ * question order, "Q<n> · <the .name text of each pick, joined by ' / '>" (no .name: the label
+ * text), or "Q<n> · Other: <text>" · the #answer-status text: "goesOn" while a question is open, else "compares" when a
+ * question has more than one pick, else "readBack" when an answer has an Other text, else
+ * "howNext" when the direction zone has data-contested or a pick that is not the recommendation
+ * has data-turn, else "ends". A plain letter that is not the recommendation still ends the grill.
+ *
+ * Collapse: the head (the first child) of each section gets data-qhead, role="button", a tab stop,
+ * aria-expanded and a leading span.qcaret ("▾" open, "▸" collapsed). A click on the head, or Enter
+ * or Space on it, toggles data-collapsed on the section. A click on a term, a link, a button or a
+ * field in the head does not toggle. A .qbar after the head holds a .qpick line (the picked-list
+ * text of the question, or the "noPick" string). It shows only while the section is collapsed. A
+ * collapsed section shows only its head and its .qbar. Every section starts open, and nothing but
+ * the user's click collapses it: no pick, no load. A section with data-settled and no saved entry
+ * gets its recommendation picked on load, and it stays open. In Focus Mode the head does not toggle.
+ *
+ * Focus Mode: a .focusbar before the first zone, with a button.focus-toggle ("focusOn" or
+ * "focusOff"). On, it sets data-focus on <html> and shows one section at a time: data-current on
+ * that section and its zone, and a .focusnav at the end of it (Back, the "position" line, Next). A
+ * pick never moves on: the user may pick more than one option, or fix a misclick, and then clicks
+ * Next. A pick of a data-text option puts the focus in the Other field. Next
+ * goes to the next question with no answer, else to the next question. Back goes to the question
+ * before. A question whose condition does not hold is skipped. With no question left, the
+ * position line reads "focusDone" and the answer block scrolls into view. Off shows every section
+ * again. The answers stay as they are in both views. grill.js adds one <style> with only the
+ * display rules of the collapse and of Focus Mode.
+ *
+ * Saves the picks, the Other texts and the "answer anyway" toggles in localStorage after each
+ * change, under the key "grill:<data-session>:<data-header>" of #answer, and restores them on
+ * load. Loading drops the other rounds of the same session and any key older than 30 days. A page
+ * whose #answer has no data-session saves nothing.
+ *
+ * The 25 interface strings come from the #grill-strings block. A missing or broken block, or a
  * missing key, falls back to the English default in STRINGS.
  */
 (function () {
@@ -36,9 +91,25 @@
     notApplicable: "Q{n} does not apply",
     picked: "Q{n} picked {p}",
     left: "{n} left",
+    howLeft: "{n} still open",
     allAnswered: "all answered ✓",
     copied: "Copied ✓",
-    selected: "Selected, press ⌘C"
+    selected: "Selected, press ⌘C",
+    openMark: " (recommended, open)",
+    goesOn: "Paste this: the grill goes on, {n} questions still open",
+    readBack: "Paste this: the grill goes on to read back your answers",
+    howNext: "Paste this: the grill goes on to the how of the direction you chose",
+    ends: "Paste this: the grill ends",
+    multi: "Picked {k}, this question needs 1. The next round compares {p}.",
+    compares: "Paste this: the grill goes on, the next round compares your picks in {q}",
+    answerAnyway: "Answer anyway",
+    noPick: "no answer yet",
+    focusOn: "Focus Mode",
+    focusOff: "Show all questions",
+    back: "← Back",
+    next: "Next →",
+    position: "Question {i} of {n}",
+    focusDone: "All answered ✓ Copy the answer block below."
   };
   (function () {
     var el = document.getElementById("grill-strings");
@@ -63,16 +134,29 @@
     if (c && c.dataset.base === undefined) c.dataset.base = c.textContent.trim();
   });
 
-  function radios(s) {
-    return Array.prototype.slice.call(s.querySelectorAll('input[type="radio"]'));
+  function choices(s) {
+    return Array.prototype.slice.call(s.querySelectorAll('input[type="checkbox"], input[type="radio"]'))
+      .filter(function (r) { return !r.closest(".anyway"); });
   }
-  function pick(s) {
-    var r = s.querySelector('input[type="radio"]:checked');
-    return r ? r.value : null;
+  function picks(s) {
+    return choices(s).filter(function (r) { return r.checked; }).map(function (r) { return r.value; });
   }
   function other(s) {
     var o = s.querySelector(".other");
     return o ? o.value.trim() : "";
+  }
+  function anyway(s) {
+    var a = s.querySelector(".anyway input");
+    return !!(a && a.checked);
+  }
+  function usable(s) {
+    return s._state !== "unmet" || anyway(s);
+  }
+  function isOpen(s) {
+    return s._state === "met" && !picks(s).length && !other(s);
+  }
+  function answered(s) {
+    return !!other(s) || (!!picks(s).length && usable(s));
   }
 
   // The state of a conditional question: "met", or ["pending"|"unmet", reason]. Chains cascade.
@@ -84,21 +168,49 @@
     var parent = byNum[m[1]];
     if (!parent || (seen = seen || {})[m[1]]) return ["pending", ""];
     seen[m[1]] = true;
-    // A disabled parent (pending or unmet) never lends its checked radio to a child.
+    // A parent that is not met never lends its pick to a child: its answer is not final.
     var ps = state(parent, seen)[0];
     if (ps === "unmet") return ["unmet", t("notApplicable", { n: m[1] })];
     if (ps === "pending") return ["pending", ""];
-    var p = pick(parent);
-    if (other(parent) || !p) return ["pending", ""];
-    var hit = m[3].toUpperCase().split(",").indexOf(p.toUpperCase()) >= 0;
+    var p = picks(parent);
+    if (other(parent) || p.length !== 1) return ["pending", ""];
+    var hit = m[3].toUpperCase().split(",").indexOf(p[0].toUpperCase()) >= 0;
     if (m[2] === "!=") hit = !hit;
-    return hit ? ["met", ""] : ["unmet", t("picked", { n: m[1], p: p })];
+    return hit ? ["met", ""] : ["unmet", t("picked", { n: m[1], p: p[0] })];
+  }
+
+  function toggle(s) {
+    var a = s.querySelector(".anyway");
+    if (a || !s.dataset.if) return a;
+    a = document.createElement("label");
+    a.className = "anyway";
+    var box = document.createElement("input");
+    box.type = "checkbox";
+    box.addEventListener("change", paint);
+    a.appendChild(box);
+    a.appendChild(document.createTextNode(" " + t("answerAnyway")));
+    var c = s.querySelector(".cond");
+    if (c) c.insertAdjacentElement("afterend", a); else s.insertBefore(a, s.firstChild);
+    return a;
+  }
+
+  function multiLine(s, p) {
+    var el = s.querySelector(".multi");
+    if (!el && p.length < 2) return;
+    if (!el) {
+      el = document.createElement("p");
+      el.className = "multi";
+      var o = s.querySelector(".other");
+      if (o) o.parentNode.insertBefore(el, o); else s.appendChild(el);
+    }
+    el.textContent = p.length > 1 ? t("multi", { k: p.length, p: p.join(", ") }) : "";
+    el.hidden = p.length < 2;
   }
 
   function paint() {
+    qs.forEach(function (s) { s._state = state(s)[0]; });
     qs.forEach(function (s) {
       var st = state(s);
-      var off = st[0] !== "met";
       if (s.dataset.if) {
         s.dataset.state = st[0];
         var c = s.querySelector(".cond");
@@ -107,77 +219,382 @@
           c.textContent = c.dataset.base + " · " +
             (st[0] === "met" ? t("met") : st[0] === "unmet" ? t("unmet") + st[1] : t("pending"));
         }
+        toggle(s).hidden = st[0] !== "unmet";
       }
+      var off = !usable(s);
       if (off) s.dataset.off = ""; else delete s.dataset.off;
-      var p = pick(s);
-      radios(s).forEach(function (r) {
+      var p = picks(s);
+      choices(s).forEach(function (r) {
         r.disabled = off;
         var l = r.closest("label");
-        if (l) l.classList.toggle("picked", r.value === p);
+        if (l) l.classList.toggle("picked", r.checked);
       });
       s.querySelectorAll("[data-pick]").forEach(function (el) {
-        el.classList.toggle("picked", el.dataset.pick === p);
+        el.classList.toggle("picked", p.indexOf(el.dataset.pick) >= 0);
       });
+      if (p.length > 1) s.dataset.multi = ""; else delete s.dataset.multi;
+      multiLine(s, p);
     });
     zones();
+    marks();
+    pickedList();
     answer();
+    status();
+    save();
+    bars();
   }
 
-  // The required zone counts its open questions: enabled, with no pick and no Other text.
+  // The answers persist in localStorage under one key per grill session and round. A page with
+  // no data-session saves nothing, so two sessions of one slug never share answers. Storage can
+  // throw in a sandboxed frame or private mode: the page then works without it.
+  var answerEl = document.getElementById("answer");
+  var session = answerEl && answerEl.dataset.session;
+  var storeKey = session ? "grill:" + session + ":" + (answerEl.dataset.header || "") : "";
+  var KEEP_MS = 30 * 24 * 3600 * 1000;
+  function save() {
+    if (!storeKey) return;
+    var data = {};
+    qs.forEach(function (s) {
+      var o = s.querySelector(".other"), p = picks(s), a = s._state === "unmet" && anyway(s);
+      if (!p.length && !(o && o.value) && !a && s.dataset.settled === undefined) return;
+      data[s.dataset.q] = { p: p, o: o ? o.value : "", a: a };
+    });
+    try {
+      if (Object.keys(data).length) localStorage.setItem(storeKey, JSON.stringify({ t: Date.now(), q: data }));
+      else localStorage.removeItem(storeKey);
+    } catch (e) { /* no storage */ }
+  }
+  // An earlier round of this session is done, and any other key expires after KEEP_MS.
+  function prune() {
+    var mine = "grill:" + session + ":";
+    for (var i = localStorage.length - 1; i >= 0; i--) {
+      var k = localStorage.key(i);
+      if (!k || k.indexOf("grill:") !== 0 || k === storeKey) continue;
+      var t = 0;
+      try { t = JSON.parse(localStorage.getItem(k)).t || 0; } catch (e) { /* drop it */ }
+      if (k.indexOf(mine) === 0 || Date.now() - t > KEEP_MS) localStorage.removeItem(k);
+    }
+  }
+  // A settled Q1 or Q2 gets its recommendation picked, unless the user already left an entry.
+  function restore() {
+    var data;
+    if (storeKey) {
+      try {
+        prune();
+        data = (JSON.parse(localStorage.getItem(storeKey) || "{}") || {}).q;
+      } catch (e) { data = null; }
+    }
+    if (!data || typeof data !== "object") data = {};
+    qs.forEach(function (s) {
+      if (s.dataset.settled === undefined || data[s.dataset.q] || !s.dataset.rec) return;
+      choices(s).forEach(function (r) { r.checked = r.value === s.dataset.rec; });
+    });
+    qs.forEach(function (s) {
+      var d = data[s.dataset.q];
+      if (!d) return;
+      var p = Array.isArray(d.p) ? d.p : [];
+      choices(s).forEach(function (r) { r.checked = p.indexOf(r.value) >= 0; });
+      var o = s.querySelector(".other");
+      if (o && typeof d.o === "string") o.value = d.o;
+      if (d.a && s.dataset.if) toggle(s).querySelector("input").checked = true;
+    });
+  }
+
+  // Each zone counts its open questions: met, with no pick and no Other text.
   function zones() {
-    document.querySelectorAll('.zone[data-zone="required"]').forEach(function (z) {
+    document.querySelectorAll(".zone[data-zone]").forEach(function (z) {
       var left = 0;
       z.querySelectorAll("section.q[data-q]").forEach(function (s) {
-        if (s.dataset.off === undefined && !pick(s) && !other(s)) left++;
+        if (isOpen(s)) left++;
       });
       z.dataset.left = String(left);
       var el = z.querySelector(".left");
-      if (el) el.textContent = left ? t("left", { n: left }) : t("allAnswered");
+      var key = z.dataset.zone === "how" ? "howLeft" : "left";
+      if (el) el.textContent = left ? t(key, { n: left }) : t("allAnswered");
     });
   }
 
-  // The answer block: one line per answered question. A disabled block writes no pick line, but
-  // its Other text still writes one. An Other text wins over a pick.
+  function marks() {
+    document.querySelectorAll(".val[data-from]").forEach(function (v) {
+      var s = byNum[v.dataset.from.replace(/^Q/i, "")];
+      var mark = v.querySelector(".mark");
+      if (!mark) {
+        mark = document.createElement("span");
+        mark.className = "mark";
+        v.appendChild(mark);
+      }
+      var open = !s || !answered(s);
+      if (open) v.dataset.open = ""; else delete v.dataset.open;
+      mark.textContent = open ? t("openMark") : "";
+    });
+  }
+
+  function status() {
+    var el = document.getElementById("answer-status");
+    if (!el) return;
+    var left = 0, text = false, turn = false, multi = [];
+    qs.forEach(function (s) {
+      var p = picks(s);
+      if (isOpen(s)) left++;
+      else if (answered(s)) {
+        if (other(s)) text = true;
+        else if (p.length > 1) multi.push("Q" + s.dataset.q);
+        else if (p[0] !== s.dataset.rec && s.querySelector('.opt[data-turn][data-pick="' + p[0] + '"]')) turn = true;
+      }
+    });
+    var contested = !!document.querySelector('.zone[data-zone="direction"][data-contested]');
+    el.textContent = left ? t("goesOn", { n: left }) : multi.length ? t("compares", { q: multi.join(", ") })
+      : text ? t("readBack") : contested || turn ? t("howNext") : t("ends");
+  }
+
+  // The answer block: one line per answered question. A block that is not usable writes no pick
+  // line, but its Other text still writes one. An Other text wins over a pick. More than one pick
+  // writes the letters only.
   function answer() {
     var out = document.getElementById("answer");
     if (!out) return;
     var lines = [out.dataset.header || ""];
     qs.forEach(function (s) {
-      var n = s.dataset.q, o = other(s), p = pick(s);
+      var n = s.dataset.q, o = other(s), p = picks(s);
       if (o) lines.push(n + " no: " + o.replace(/\s*\n\s*/g, " "));
-      else if (p && s.dataset.off === undefined)
-        lines.push(n + " " + (p === s.dataset.rec ? "yes" : p.toLowerCase()));
+      else if (p.length && usable(s))
+        lines.push(n + " " + (p.length === 1 && p[0] === s.dataset.rec ? "yes"
+          : p.map(function (x) { return x.toLowerCase(); }).join(",")));
     });
     out.textContent = lines.join("\n");
   }
 
-  // A second click on the picked choice unpicks it. A native radio cannot uncheck itself.
+  // The picked list: the one-sentence name of each pick, in the same lines as the answer block.
+  function clean(text) {
+    return text.replace(/\s+/g, " ").trim();
+  }
+  // The first .name in the choice's label or in any [data-pick] element of that choice (a panel
+  // of the what row has none), else the label text.
+  function nameOf(s, value) {
+    var box = choices(s).filter(function (r) { return r.value === value; })[0];
+    var label = box && box.closest("label");
+    var els = Array.prototype.slice.call(s.querySelectorAll("[data-pick]"))
+      .filter(function (el) { return el.dataset.pick === value; });
+    if (label) els.unshift(label);
+    for (var i = 0; i < els.length; i++) {
+      var name = els[i].querySelector(".name");
+      if (name) return clean(name.textContent);
+    }
+    return label ? clean(label.textContent) : value;
+  }
+  function pickText(s) {
+    var o = other(s), p = picks(s);
+    if (o) return "Other: " + clean(o);
+    if (p.length && usable(s)) return p.map(function (x) { return nameOf(s, x); }).join(" / ");
+    return "";
+  }
+  function pickedList() {
+    var ul = document.getElementById("picked");
+    if (!ul) return;
+    ul.textContent = "";
+    qs.forEach(function (s) {
+      var text = pickText(s);
+      if (!text) return;
+      var li = document.createElement("li");
+      li.textContent = "Q" + s.dataset.q + " · " + text;
+      ul.appendChild(li);
+    });
+  }
+
+  // A click on a card or panel toggles its choice.
   function choose(s, value) {
     if (s.dataset.off !== undefined) return;
-    var cur = pick(s);
-    radios(s).forEach(function (r) { r.checked = cur !== value && r.value === value; });
-    s._picked = cur === value ? null : value;
+    var added = false;
+    choices(s).forEach(function (r) {
+      if (r.value === value) { r.checked = !r.checked; added = r.checked; }
+    });
+    picked(s, value, added);
+  }
+
+  // The collapse: a click on the head toggles it. The head and the .qbar stay, the rest hides.
+  function bar(s) {
+    var head = s.firstElementChild, caret = null;
+    function toggle() {
+      if (!focusing()) collapse(s, s.dataset.collapsed === undefined);
+    }
+    if (head) {
+      head.dataset.qhead = "";
+      head.setAttribute("role", "button");
+      head.tabIndex = 0;
+      caret = document.createElement("span");
+      caret.className = "qcaret";
+      caret.setAttribute("aria-hidden", "true");
+      head.insertBefore(caret, head.firstChild);
+      head.addEventListener("click", function (e) {
+        // A term, a link, a button or a field in the head is not a toggle.
+        var hit = e.target.closest && e.target.closest("details, summary, a, button, input, textarea, label");
+        if (hit && head.contains(hit)) return;
+        toggle();
+      });
+      head.addEventListener("keydown", function (e) {
+        if (e.target !== head || (e.key !== "Enter" && e.key !== " ")) return;
+        e.preventDefault();
+        toggle();
+      });
+    }
+    var b = document.createElement("div");
+    b.className = "qbar";
+    var line = document.createElement("span");
+    line.className = "qpick";
+    b.appendChild(line);
+    if (head) head.insertAdjacentElement("afterend", b); else s.appendChild(b);
+    s._bar = { bar: b, line: line, head: head, caret: caret };
+  }
+  function collapse(s, on) {
+    if (on) s.dataset.collapsed = ""; else delete s.dataset.collapsed;
+    bars();
+  }
+  function bars() {
+    qs.forEach(function (s) {
+      var on = s.dataset.collapsed !== undefined;
+      s._bar.line.textContent = pickText(s) || t("noPick");
+      s._bar.bar.hidden = !on;
+      if (s._bar.caret) s._bar.caret.textContent = on ? "▸" : "▾";
+      if (s._bar.head) s._bar.head.setAttribute("aria-expanded", on ? "false" : "true");
+    });
+  }
+
+  // Focus Mode: one section at a time.
+  var root = document.documentElement, current = null, nav = null;
+  function focusing() {
+    return root.dataset.focus !== undefined;
+  }
+  function steps() {
+    return qs.filter(function (s) { return s._state !== "unmet" || anyway(s); });
+  }
+  function after(s, test) {
+    var list = steps(), i = list.indexOf(s);
+    for (var k = 1; k <= list.length; k++) {
+      var c = list[(i + k) % list.length];
+      if (c !== s && test(c)) return c;
+    }
+    return null;
+  }
+  function makeNav() {
+    nav = document.createElement("div");
+    nav.className = "focusnav";
+    var back = document.createElement("button"), pos = document.createElement("span"),
+      next = document.createElement("button");
+    back.type = next.type = "button";
+    back.className = "back";
+    next.className = "next";
+    pos.className = "pos";
+    back.textContent = t("back");
+    next.textContent = t("next");
+    back.addEventListener("click", function () {
+      var list = steps(), i = list.indexOf(current);
+      if (i > 0) show(list[i - 1]);
+    });
+    next.addEventListener("click", advance);
+    nav.appendChild(back);
+    nav.appendChild(pos);
+    nav.appendChild(next);
+    nav._back = back;
+    nav._pos = pos;
+  }
+  function show(s) {
+    current = s;
+    qs.forEach(function (x) {
+      if (x === s) x.dataset.current = ""; else delete x.dataset.current;
+    });
+    document.querySelectorAll(".zone[data-zone]").forEach(function (z) {
+      if (z.contains(s)) z.dataset.current = ""; else delete z.dataset.current;
+    });
+    if (!nav) makeNav();
+    s.appendChild(nav);
+    var list = steps(), i = list.indexOf(s);
+    nav._pos.textContent = t("position", { i: i + 1, n: list.length });
+    nav._back.disabled = i <= 0;
+    s.scrollIntoView({ block: "start" });
+  }
+  function advance() {
+    if (!current) return;
+    var n = after(current, function (c) { return !answered(c); });
+    if (!n) {
+      var list = steps(), i = list.indexOf(current);
+      n = i >= 0 && i < list.length - 1 ? list[i + 1] : null;
+    }
+    if (n) { show(n); return; }
+    nav._pos.textContent = t("focusDone");
+    if (answerEl) answerEl.scrollIntoView({ block: "center" });
+  }
+  function focus(on) {
+    if (on) {
+      root.dataset.focus = "";
+      var list = steps();
+      show(list.filter(function (c) { return !answered(c); })[0] || list[0] || qs[0]);
+    } else {
+      delete root.dataset.focus;
+      qs.forEach(function (x) { delete x.dataset.current; });
+      document.querySelectorAll(".zone[data-current]").forEach(function (z) { delete z.dataset.current; });
+      if (nav && nav.parentNode) nav.parentNode.removeChild(nav);
+      if (current) current.scrollIntoView({ block: "start" });
+    }
+    focusBtn.textContent = on ? t("focusOff") : t("focusOn");
+    focusBtn.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+
+  // A pick never collapses a question and never moves on. In Focus Mode a data-text pick
+  // puts the focus in the Other field.
+  function picked(s, value, added) {
     paint();
+    bars();
+    if (!focusing() || s !== current || !added) return;
+    if (!s.querySelector('[data-text][data-pick="' + value + '"]')) return;
+    var o = s.querySelector(".other");
+    if (o) o.focus();
   }
 
   qs.forEach(function (s) {
-    s._picked = pick(s);
-    radios(s).forEach(function (r) {
-      r.addEventListener("click", function () {
-        if (s._picked === r.value) { r.checked = false; s._picked = null; }
-        else s._picked = r.value;
-        paint();
-      });
+    bar(s);
+    choices(s).forEach(function (r) {
+      r.addEventListener("change", function () { picked(s, r.value, r.checked); });
     });
     s.querySelectorAll("[data-pick]").forEach(function (el) {
-      el.addEventListener("click", function () { choose(s, el.dataset.pick); });
+      el.addEventListener("click", function (e) {
+        // A label toggles its own box. A term, a link or a field is not a pick.
+        var hit = e.target.closest && e.target.closest("label, details, a, button, input, textarea");
+        if (hit && el.contains(hit)) return;
+        choose(s, el.dataset.pick);
+      });
     });
     var o = s.querySelector(".other");
     if (o) o.addEventListener("input", paint);
   });
 
+  var style = document.createElement("style");
+  style.textContent =
+    "html:not([data-focus]) section.q[data-collapsed] > :not([data-qhead]):not(.qbar) { display: none }\n" +
+    "html[data-focus] section.q:not([data-current]), html[data-focus] .zone[data-zone]:not([data-current]) { display: none }\n" +
+    ".qbar[hidden] { display: none }\n" +
+    "section.q > [data-qhead] { cursor: pointer }\n" +
+    "html[data-focus] section.q > [data-qhead] { cursor: auto }\n" +
+    "html[data-focus] .qcaret, html[data-focus] .qbar { display: none }";
+  document.head.appendChild(style);
+  var focusBtn = document.createElement("button");
+  focusBtn.type = "button";
+  focusBtn.className = "focus-toggle";
+  focusBtn.addEventListener("click", function () { focus(!focusing()); });
+  var focusBar = document.createElement("div");
+  focusBar.className = "focusbar";
+  focusBar.appendChild(focusBtn);
+  var firstQ = document.querySelector(".zone[data-zone]") || qs[0];
+  if (firstQ) firstQ.parentNode.insertBefore(focusBar, firstQ);
+  focus(false);
+  window.addEventListener("hashchange", function () {
+    var target = document.getElementById(location.hash.slice(1));
+    var s = target && target.closest && target.closest("section.q[data-q]");
+    if (s && focusing()) show(s);
+    else if (s) collapse(s, false);
+  });
+
   // A copy button copies the text of one element: #copy copies #answer, and a
-  // button[data-copy="<id>"] copies the element with that id (the final page's brief).
+  // button[data-copy="<id>"] copies the element with that id (the brief, the next step).
   // Every click shows a result: "copied" when the clipboard took the text, else "selected".
   function wire(btn, out) {
     var label = btn.textContent;
@@ -209,12 +626,13 @@
     });
   }
   var copy = document.getElementById("copy");
-  var answerEl = document.getElementById("answer");
   if (copy && answerEl) wire(copy, answerEl);
   document.querySelectorAll("button[data-copy]").forEach(function (btn) {
     var out = document.getElementById(btn.dataset.copy);
     if (out) wire(btn, out);
   });
 
+  restore();
   paint();
+  bars();
 })();
