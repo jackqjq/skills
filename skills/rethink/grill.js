@@ -19,17 +19,15 @@
  *     (a bare <label> with its checkbox works the same way)
  *   <div class="zone" data-zone="direction"><h2>Direction <span class="left"></span></h2> …sections… </div>
  *   <div class="zone" data-zone="how"><h2>How <span class="left"></span></h2> …sections…
- *     <div class="defaults"><div class="dh">…heading and line…</div> …sections… </div>   (optional)
  *   </div>
  *     (data-compact on the direction zone when it holds only Q1 and Q2: CSS only)
  *     (data-contested on the direction zone when the round writes no how question)
  *   <span class="val" data-from="3">…a restatement value…</span>   (one per value, its question,
  *                                                                    also inside a closed details.fold)
- *   <div class="tail">                                              (the folds, #accept, #picked and
+ *   <div class="tail">                                              (the folds, #picked and
  *                                                                     #answer: hidden in Focus Mode
  *                                                                     until the last step)
  *     <details class="fold" id="reading"> …<tr data-row="1">…</tr>… </details>   (the reading)
- *     <div id="accept"></div>                                       (the accept box, above #picked)
  *     <ul id="picked"></ul>                                         (the picked list, above #answer)
  *   <pre id="answer" data-header="rethink <slug> round <n>" data-session="<slug>-<YYYYMMDDHHMMSS>"></pre>
  *   <p id="answer-status"></p>
@@ -76,16 +74,6 @@
  * data-settled: the page answered it for the user and it has nothing new, so it starts collapsed.
  * With no saved entry it gets its recommendation picked on load. A hash link to it opens it, and
  * the user can open it and change the answer. In Focus Mode the head does not toggle.
- * A section inside .defaults has no collapse of its own.
- *
- * The default block: the head of each .defaults (its first child) is the one switch of the block,
- * like a question head, and toggles data-closed on it. The block starts closed. An ol.dlist after
- * the head lists each section of the block: "<head text> — <the pick, or the byDefault string with
- * the .name of the recommendation>", linked to "#q<n>". The closed block shows its head and the
- * list. The open block shows its head and its sections. A hash link to a section of the block
- * opens it. The #accept box holds a button.accept (the "accept" string) and a list of each section
- * of a block with no answer, a data-rec, and a condition that is not unmet. A click picks each
- * recommendation. With no such section the box is hidden.
  *
  * Focus Mode: a .focusbar before the first zone, with a button.focus-toggle ("focusOn" or
  * "focusOff"). On, it sets data-focus on <html> and shows one section at a time: data-current on
@@ -93,21 +81,20 @@
  * pick never moves on: the user may pick more than one option, or fix a misclick, and then clicks
  * Next. A pick of a data-text option puts the focus in the Other field. Next
  * goes to the next question with no answer, else to the next question. Back goes to the question
- * before. A question whose condition does not hold is skipped. The sections of a default block are
- * steps like the others. The elements right before the current section, back to the section
- * before it (a zone heading and line, a part heading, the head and list of a default block), get
- * data-lead and show. Every other element of a zone or a block that is no section hides, and so
+ * before. A question whose condition does not hold is skipped. The elements right before the current
+ * section, back to the section before it (a zone heading and line, a part heading), get
+ * data-lead and show. Every other element of a zone that is no section hides, and so
  * does the .tail. With no question left, the position line reads "focusDone", <html> gets
  * data-done, the .tail shows, and the answer block scrolls into view. Off shows every section
  * again. The answers stay as they are in both views. grill.js adds one <style> with only the
- * display rules of the collapse, of the default block and of Focus Mode.
+ * display rules of the collapse and of Focus Mode.
  *
  * Saves the picks, the Other texts and the reading corrections in localStorage after each
  * change, under the key "grill:<data-session>:<data-header>" of #answer, and restores them on
  * load. Loading drops the other rounds of the same session and any key older than 30 days. A page
  * whose #answer has no data-session saves nothing.
  *
- * The 27 interface strings come from the #grill-strings block. A missing or broken block, or a
+ * The 25 interface strings come from the #grill-strings block. A missing or broken block, or a
  * missing key, falls back to the English default in STRINGS.
  */
 (function () {
@@ -130,8 +117,6 @@
     ends: "Paste this: the grill ends",
     multi: "Picked {k}, this question needs 1. The next round compares {p}.",
     compares: "Paste this: the grill goes on, the next round compares your picks in {q}",
-    byDefault: "default: {a}",
-    accept: "Accept the other defaults ({n})",
     fixRow: "Correct row {n}",
     noPick: "no answer yet",
     focusOn: "Focus Mode",
@@ -298,7 +283,6 @@
     placeReading();
     zones();
     marks();
-    defaultLists();
     pickedList();
     answer();
     status();
@@ -498,10 +482,8 @@
   }
 
   // The collapse: a click on the head toggles it. The head and the .qbar stay, the rest hides.
-  // A section of a default block folds only with its block.
   function bar(s) {
     var head = s.firstElementChild, caret = null;
-    if (s.closest(".defaults")) return;
     if (head) {
       head.dataset.qhead = "";
       caret = switchHead(head, function () {
@@ -530,87 +512,6 @@
       if (s._bar.caret) s._bar.caret.textContent = on ? "▸" : "▾";
       if (s._bar.head) s._bar.head.setAttribute("aria-expanded", on ? "false" : "true");
     });
-  }
-
-  // The default block folds as a whole. Closed, it lists each question and its answer or default.
-  var blocks = Array.prototype.slice.call(document.querySelectorAll(".defaults"));
-  function inBlock(s) {
-    return qs.filter(function (x) { return x.closest(".defaults") === s; });
-  }
-  function headText(s) {
-    var head = s.firstElementChild;
-    if (!head) return "Q" + s.dataset.q;
-    var copy = head.cloneNode(true);
-    copy.querySelectorAll(".cond, .qcaret").forEach(function (el) { el.remove(); });
-    copy.querySelectorAll("details").forEach(function (d) {
-      var sum = d.querySelector("summary");
-      d.replaceWith(document.createTextNode(sum ? sum.textContent : ""));
-    });
-    return clean(copy.textContent);
-  }
-  function defaultText(s) {
-    return s.dataset.rec ? t("byDefault", { a: nameOf(s, s.dataset.rec) }) : t("noPick");
-  }
-  function openBlock(b, on) {
-    if (on) delete b.dataset.closed; else b.dataset.closed = "";
-    if (b._caret) b._caret.textContent = on ? "▾" : "▸";
-    if (b.firstElementChild) b.firstElementChild.setAttribute("aria-expanded", on ? "true" : "false");
-  }
-  function setupBlocks() {
-    blocks.forEach(function (b) {
-      var head = b.firstElementChild;
-      if (head && head.matches("section.q")) head = null;
-      if (head) head.dataset.dhead = "";
-      if (head) b._caret = switchHead(head, function () {
-        if (!focusing()) openBlock(b, b.dataset.closed !== undefined);
-      });
-      var list = document.createElement("ol");
-      list.className = "dlist";
-      if (head) head.insertAdjacentElement("afterend", list); else b.insertBefore(list, b.firstChild);
-      b._list = list;
-      openBlock(b, false);
-    });
-  }
-  function itemLink(s, text) {
-    var li = document.createElement("li"), a = document.createElement("a");
-    a.href = "#" + (s.id || "q" + s.dataset.q);
-    a.textContent = headText(s) + " — " + text;
-    li.appendChild(a);
-    return li;
-  }
-  var acceptBox = document.getElementById("accept"), acceptBtn = null, acceptList = null;
-  function waiting() {
-    return blocks.reduce(function (all, b) { return all.concat(inBlock(b)); }, []).filter(function (s) {
-      return !answered(s) && s._state !== "unmet" && s.dataset.rec;
-    });
-  }
-  function setupAccept() {
-    if (!acceptBox) return;
-    acceptBtn = document.createElement("button");
-    acceptBtn.type = "button";
-    acceptBtn.className = "accept";
-    acceptBtn.addEventListener("click", function () {
-      waiting().forEach(function (s) {
-        choices(s).forEach(function (r) { r.checked = r.value === s.dataset.rec; });
-      });
-      paint();
-    });
-    acceptList = document.createElement("ul");
-    acceptBox.appendChild(acceptBtn);
-    acceptBox.appendChild(acceptList);
-  }
-  function defaultLists() {
-    blocks.forEach(function (b) {
-      if (!b._list) return;
-      b._list.textContent = "";
-      inBlock(b).forEach(function (s) { b._list.appendChild(itemLink(s, pickText(s) || defaultText(s))); });
-    });
-    if (!acceptBtn) return;
-    var list = waiting();
-    acceptList.textContent = "";
-    list.forEach(function (s) { acceptList.appendChild(itemLink(s, defaultText(s))); });
-    acceptBtn.textContent = t("accept", { n: list.length });
-    acceptBox.hidden = !list.length;
   }
 
   // Focus Mode: one section at a time.
@@ -669,19 +570,13 @@
     s.scrollIntoView({ block: "start" });
   }
   // The elements right before a section, back to the section before it, show with it: a zone
-  // heading and line, a part heading, the head and list of a default block.
+  // heading and line, a part heading.
   function lead(s) {
     document.querySelectorAll("[data-lead]").forEach(function (el) { delete el.dataset.lead; });
-    var el = s;
-    while (el) {
-      var prev = el.previousElementSibling;
-      while (prev && !prev.matches("section.q, .defaults, .focusbar")) {
-        prev.dataset.lead = "";
-        prev = prev.previousElementSibling;
-      }
-      var up = el.parentNode;
-      if (prev || !up || !up.matches || !up.matches(".defaults")) break;
-      el = up;
+    var prev = s.previousElementSibling;
+    while (prev && !prev.matches("section.q, .focusbar")) {
+      prev.dataset.lead = "";
+      prev = prev.previousElementSibling;
     }
   }
   function advance() {
@@ -749,14 +644,8 @@
     "section.q > [data-qhead] { cursor: pointer }\n" +
     "html[data-focus] section.q > [data-qhead] { cursor: auto }\n" +
     "html[data-focus] .qcaret, html[data-focus] .qbar { display: none }\n" +
-    "html:not([data-focus]) .defaults[data-closed] > section.q { display: none }\n" +
-    "html:not([data-focus]) .defaults:not([data-closed]) > .dlist { display: none }\n" +
-    ".defaults > [data-dhead] { cursor: pointer }\n" +
-    "html[data-focus] .defaults > [data-dhead] { cursor: auto }\n" +
-    "html[data-focus] .zone[data-zone] > :not(section.q):not(.defaults):not([data-lead]),\n" +
-    "html[data-focus] .defaults > :not(section.q):not([data-lead]) { display: none }\n" +
+    "html[data-focus] .zone[data-zone] > :not(section.q):not([data-lead]) { display: none }\n" +
     "html[data-focus]:not([data-done]) .tail { display: none }\n" +
-    "#accept[hidden] { display: none }\n" +
     "#reading:not([data-fixing]) .fixcell { display: none }";
   document.head.appendChild(style);
   var focusBtn = document.createElement("button");
@@ -774,8 +663,7 @@
     var s = target && target.closest && target.closest("section.q[data-q]");
     if (!s) return;
     if (focusing()) { show(s); return; }
-    var b = s.closest(".defaults");
-    if (b) openBlock(b, true); else collapse(s, false);
+    collapse(s, false);
     s.scrollIntoView({ block: "start" });
   });
 
@@ -819,8 +707,6 @@
   });
 
   setupReading();
-  setupBlocks();
-  setupAccept();
   restore();
   paint();
   bars();

@@ -240,15 +240,10 @@ Each round still asks as many questions as it can, but the page splits them into
   user may answer them over several rounds, and that an unanswered one stays out of the brief. A
   contested round has no how zone.
 
-**The default block.** A how question starts open when it has a trigger: it changes a goal, it
-spends money, it cannot be undone, or it carries `try first`. Every other how question goes into
-one default block in the how zone. The block folds as a whole, with one switch, never question by
-question. It starts closed. The closed block lists each question's title and your default answer
-(the recommendation). The open block shows every question open, with its full reasons, and the user
-can change each answer. The fold is presentation only: it never skips a question and never
-approves one. One button above the answer block, "accept the other defaults", writes `yes` for each
-unanswered question of the block, and it lists these questions and their defaults. A question that
-the user did not touch, with no click, has no answer.
+**No defaults.** Every how question starts open, with its full reasons. A recommendation is
+your advice, never a default: the page never calls it a default, never folds a how question
+on load, and has no button that answers several questions at once. A question that the user
+did not touch, with no click, has no answer.
 
 A zone name says what the zone does, not whether answering is a duty. Each zone shows how many of
 its questions are still open.
@@ -259,8 +254,7 @@ is an early answer (*Conditions*). Ask again only a
 missing line of an answerable question in the direction zone. A missing line in the how zone is
 not a miss: never ask it again in this round. The question stays undecided and shows again in the
 next round that is not contested, after the direction part. Never pick a recommendation for the
-user, except the preselected Yes of a settled Q1 and the user's click on "accept the other
-defaults". The grill ends only when every direction
+user, except the preselected Yes of a settled Q1. The grill ends only when every direction
 question has one answer, and the user pastes a clean answer block (*Read the paste back*) or says
 plainly that the grill is done. In a contested round, only plain words end it. A how question
 with no answer at the end is not decided.
@@ -355,8 +349,8 @@ direction part, a way is never removed for being decided):
   Never recommend "as written" without a
   looked-up reason.
 - Never write "no cost" or "nothing to delete" without a looked-up fact.
-- Never take a recommendation for the user's answer, except the preselected Yes of a settled Q1
-  and the user's click on "accept the other defaults". Never guess a grill to its end.
+- Never take a recommendation for the user's answer, except the preselected Yes of a settled Q1.
+  Never guess a grill to its end.
 - Never add scope. Another way is a question, not a change.
 - Never start the work. A grill ends with the brief (*The end*). The one exception: a review of a
   document ends with the changes the user chose written into the file (review.md › *The end*).

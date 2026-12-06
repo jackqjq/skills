@@ -283,9 +283,9 @@ A multi-pick is not a decision. The next round puts that question at the top as 
 
 The page opens with one sentence that holds the core idea and the outcome, and one drawing of the whole proposal: a wireframe, a flow or a timeline. Each part of the drawing links to the question that decides it, and shows whether it is decided or open.
 
-### The Default Block
+### No Defaults
 
-A how question that changes a goal, spends money, cannot be undone, or must be tried by hand starts open. Every other how question goes into one block, which starts folded as a whole. The folded block lists each question with the agent's default answer. Opened, every question shows its full reasons, and the user can change any answer. One button, "accept the other defaults", answers the rest with the defaults. Folding is presentation only: a question nobody answered stays unanswered.
+Every how question starts open, with its full reasons. A recommendation is advice, not a default. The page never folds a how question on load, and no button answers several questions at once. A question nobody answered stays unanswered.
 
 ### Early Answers
 

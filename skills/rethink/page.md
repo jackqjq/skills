@@ -25,11 +25,10 @@ What a grill page must show and what it must never do. The behaviour is code: in
 
 ## The strings block
 
-`grill.js` writes 27 interface strings. Put this block in the page, before the `grill.js` script, in
+`grill.js` writes 25 interface strings. Put this block in the page, before the `grill.js` script, in
 the page language. A missing key falls back to the English default in `grill.js`. `{n}` is a
 question number or a count, `{p}` is a picked letter or a list of them, `{k}` is a count of
-picks, `{q}` is a list of question numbers, `{i}` is the place of a question in Focus Mode, and
-`{a}` is a default answer.
+picks, `{q}` is a list of question numbers, and `{i}` is the place of a question in Focus Mode.
 
 ```html
 <script type="application/json" id="grill-strings">
@@ -51,8 +50,6 @@ picks, `{q}` is a list of question numbers, `{i}` is the place of a question in 
   "ends": "Paste this: the grill ends",
   "multi": "Picked {k}, this question needs 1. The next round compares {p}.",
   "compares": "Paste this: the grill goes on, the next round compares your picks in {q}",
-  "byDefault": "default: {a}",
-  "accept": "Accept the other defaults ({n})",
   "fixRow": "Correct row {n}",
   "noPick": "no answer yet",
   "focusOn": "Focus Mode",
@@ -83,7 +80,6 @@ The page writes the other labels in the page language too. Their English default
 | my proposals heading and line | `My proposals`, `What you may not have thought of: what to delete, what an expert does, how the plan fails.` |
 | the guess mark | `guess` |
 | no proposal (since line or header line) | `My proposals: the three angles gave nothing.` |
-| the default block heading and line | `Defaults (<n> questions)`, `Each one has my default answer. Open the block to read the reasons and change any answer.` |
 | the condition label | `counts only if Q<n> = <X>` |
 | the number column header | `#` |
 | the Q1 table columns | `Intention`, `Goal`, `Non-goal` |
@@ -136,7 +132,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
 
 - **One page per grill.** Each round republishes the same page. The open round is on top. Below it
   comes one `<div class="tail">` with the checked fold, the restatement fold, the earlier-decisions
-  fold, the reading fold, the `#accept` box, the picked list and the answer block, in this order.
+  fold, the reading fold, the picked list and the answer block, in this order.
 - **The title.** `R<n> · <slug> <short name>`, `Final · …` or `Stopped · …`. Only the prefix
   changes between rounds. The header under it has the plan block, the header line, and from round 2
   the since line. It has no other prose.
@@ -244,8 +240,8 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   order. `<div class="zone" data-zone="direction">` holds Q1, the re-asked decided questions, my
   proposals, the challenge questions and each open `foundation` question, in this order, under the
   direction zone heading and line. `<div class="zone" data-zone="how">` holds every other question,
-  with no cap, under the how zone heading and line: first each how question with a trigger, then
-  the default block. A contested round (SKILL.md › *The direction part*) has no how zone, and its
+  with no cap, under the how zone heading and line. Every how question starts open, and none
+  shows a default answer. A contested round (SKILL.md › *The direction part*) has no how zone, and its
 direction zone carries `data-contested`. `grill.js` reads it: the status line then never says
 `ends`. Give each
   zone one `<span class="left">` after its heading: `grill.js` writes in it how many of its
@@ -264,39 +260,23 @@ direction zone carries `data-contested`. `grill.js` reads it: the status line th
   nothing new to review since the last round. Today that is a settled Q1, and the rule holds for
   every question in that state. It starts folded, and shows its head and its picked answer in the
   `.qbar`. The user can open it and change the answer, and a link to it opens it. The fold is
-  presentation only: it is not a skip and not an approval. A question
-  in the default block has no fold of its own: only the block folds. A
+  presentation only: it is not a skip and not an approval. A
   collapsed question shows its head and a `<div class="qbar">` with a `.qpick` line: its answer as
   in the picked list. `grill.js` adds the display rules of the collapse and a pointer cursor on
   the head. The page CSS styles `.qcaret`, `.qbar` and `.qpick`, and a hover and focus state on
   the head.
-- **The default block** (SKILL.md › *Two zones*) is one `<div class="defaults">` at the end of the
-  how zone. Its first child is its head, `<div class="dh">`, with the default block heading and
-  line. The how questions with no trigger follow it, each a `section.q` as usual. `grill.js` makes
-  the head the one switch of the block (`role="button"`, a tab stop, `aria-expanded`, a leading
-  `span.qcaret`), adds an `<ol class="dlist">` after it, and starts the block closed
-  (`data-closed`). The closed block shows its head and the list: one line per question,
-  `Q<n> · <title> — <answer>`, where the answer is the user's pick, else the `byDefault` string with
-  the `.name` of the recommendation. Each line links to its question. A click on the head, or Enter
-  or Space, opens or closes the whole block. A link to a question in the block opens the block. The
-  page CSS styles `.defaults`, `.dh` and `.dlist`.
-- **The accept box.** One `<div id="accept">` in the tail, right above the picked list. `grill.js`
-  fills it with a `button.accept` (the `accept` string) and a list of each unanswered question of
-  the default block whose condition is not unmet, with its default answer. A click picks the
-  recommendation of each listed question. With no such question, the box hides. The page CSS
-  styles `#accept`.
 - **Focus Mode.** `grill.js` adds a `<div class="focusbar">` with a `button.focus-toggle` before the
   first zone. On, it shows one question at a time, with a `.focusnav` at its end: `button.back`,
   the `.pos` line and `button.next`. A pick never moves on, because the user may pick more than
   one option or fix a misclick. The user clicks Next. Next goes to the next question with no
   answer. An option card that needs words in the Other field carries `data-text`: its pick puts
   the cursor in the Other field. Back goes to
-  the question before. A question whose condition does not hold is skipped. The questions of the
-  default block are steps like every other question. While the user answers, Focus Mode hides the
-  tail (the folds, the accept box, the picked list and the answer block). The last step shows the
+  the question before. A question whose condition does not hold is skipped. While the user
+  answers, Focus Mode hides the
+  tail (the folds, the picked list and the answer block). The last step shows the
   tail once: with no question left, `grill.js` sets `data-done` on `<html>`. The heading and the line
-  of a zone, and the head and list of the default block, show only on the first question of that
-  zone or block. Every answer stays when the user switches between Focus Mode and the standard view.
+  of a zone show only on the first question of that
+  zone. Every answer stays when the user switches between Focus Mode and the standard view.
   The page CSS styles `.focusbar` and `.focusnav`.
 - **The choices are checkboxes.** Each choice has a `<label>` with an
   `<input type="checkbox" value="<letter>">`, so the user may pick more than one way. A question
@@ -410,10 +390,9 @@ direction zone carries `data-contested`. `grill.js` reads it: the status line th
 - Never show a decorative visual. A picture that removes no text is decorative.
 - Never preselect an option, or take a recommendation for an answer. The one exception is a
   settled Q1: `data-settled` lets `grill.js` pick its Yes on load and start it folded, and the user
-  can open it and change it. The
-  user's click on the accept button picks defaults too.
+  can open it and change it.
 - Never hide a dimmed block, disable its options, or dim or lock its Other field.
-- Never fold a question of the default block on its own, or start the block open.
+- Never start a how question folded, and never group how questions in a block of defaults.
 - Never put a question outside the two zones, or a how question in the direction zone.
 - Never write a how question in a contested round.
 - Never make the answer block `sticky` or `fixed`.
