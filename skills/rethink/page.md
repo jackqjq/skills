@@ -242,8 +242,8 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   direction zone heading and line. `<div class="zone" data-zone="how">` holds every other question,
   with no cap, under the how zone heading and line. Every how question starts open, and none
   shows a default answer. A contested round (SKILL.md › *The direction part*) has no how zone, and its
-direction zone carries `data-contested`. `grill.js` reads it: the status line then never says
-`ends`. Give each
+  direction zone carries `data-contested`. `grill.js` reads it: the status line then never says
+  `ends`. Give each
   zone one `<span class="left">` after its heading: `grill.js` writes in it how many of its
   answerable questions are still open. Style the two zones so they differ at a glance. By default
   the direction zone has the solid frame and is the main body.
