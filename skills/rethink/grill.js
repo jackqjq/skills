@@ -91,7 +91,7 @@
  *
  * Saves the picks, the Other texts and the reading corrections in localStorage after each
  * change, under the key "grill:<data-session>:<data-header>" of #answer, and restores them on
- * load. Loading drops the other rounds of the same session and any key older than 30 days. A page
+ * load. Loading drops the earlier rounds of the same session and any key older than 30 days. A page
  * whose #answer has no data-session saves nothing.
  *
  * The 25 interface strings come from the #grill-strings block. A missing or broken block, or a
@@ -313,14 +313,18 @@
     } catch (e) { /* no storage */ }
   }
   // An earlier round of this session is done, and any other key expires after KEEP_MS.
+  function roundOf(k) {
+    var m = / round (\d+)$/.exec(k);
+    return m ? Number(m[1]) : NaN;
+  }
   function prune() {
-    var mine = "grill:" + session + ":";
+    var mine = "grill:" + session + ":", myRound = roundOf(storeKey);
     for (var i = localStorage.length - 1; i >= 0; i--) {
       var k = localStorage.key(i);
       if (!k || k.indexOf("grill:") !== 0 || k === storeKey) continue;
       var t = 0;
       try { t = JSON.parse(localStorage.getItem(k)).t || 0; } catch (e) { /* drop it */ }
-      if (k.indexOf(mine) === 0 || Date.now() - t > KEEP_MS) localStorage.removeItem(k);
+      if ((k.indexOf(mine) === 0 && roundOf(k) < myRound) || Date.now() - t > KEEP_MS) localStorage.removeItem(k);
     }
   }
   // A settled Q1 or Q2 gets its recommendation picked, unless the user already left an entry.
