@@ -80,6 +80,11 @@ The direction part also keeps these rules:
   line: the rule and the fact. The round then gives an option to reopen that rule. With no contrary
   fact, say nothing. A contrary fact against a decided `foundation` is listed the same way, with no
   option.
+- **A joined card or doc.** When the user says yes to a card or a doc that joins the grill, read
+  its content and infer the abstract intentions behind it. An intention that matches a Q1 row
+  merges into that row with no change mark, so a settled Q1 stays settled and folded. Only a new
+  intention adds a Q1 row, marked `new` and `I inferred`. The content of the card never becomes a
+  Q1 item. The yes to the join is a decided answer: Q1 never asks it again.
 
 **Every answer guides the next round.** Before a round looks up facts, writes its questions and
 writes its recommendations, read every answer of the user, the early answers too (*Conditions*).
@@ -153,7 +158,7 @@ challenge question of its item, else Q1.
 
 | kind | what it holds | the test |
 |---|---|---|
-| intention | why the user makes the request: the pain to remove, or the thing to get | ask "why" once more, and the answer is still this line |
+| intention | why the user makes the request: the pain to remove, or the thing to get | ask "why" once more, and the answer is still this line. It names no act on a card, a doc or the grill (add, join, keep, drop, "decide whether X is still needed"): such an act is a decision, and its answer goes to the earlier-decisions fold. It still tells this request from others: another intention would mean other goals ("make the system better" is too high) |
 | assumption | what must be true for the goal to serve the intention | when it is false, the goals of this row are wasted |
 | goal | an outcome the user can see when the work is done, in one level | a line that names a mechanism, a file or a UI part is a how, not a goal |
 | non-goal | an outcome that someone would expect, and that this request leaves out | it leaves out an outcome. A way that was rejected does not go here |
