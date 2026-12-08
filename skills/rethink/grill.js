@@ -64,16 +64,16 @@
  * Q1, opens, and gets data-fixing. Else it goes back to its place in the tail. While Q1 = B, its
  * answer line joins the Other text and each filled correction: "1 no: <text> · row <n>: <fix>".
  *
- * Collapse: the head (the first child) of each section gets data-qhead, role="button", a tab stop,
- * aria-expanded and a leading span.qcaret ("▾" open, "▸" collapsed). A click on the head, or Enter
- * or Space on it, toggles data-collapsed on the section. A click on a term, a link, a button or a
- * field in the head does not toggle. A .qbar after the head holds a .qpick line (the picked-list
+ * Collapse: the head (the first child) of each section gets data-qhead and a leading span.qcaret
+ * ("▾" open, "▸" collapsed) with role="button", a tab stop and aria-expanded. A click on the
+ * caret, or Enter or Space on it, toggles data-collapsed on the section. A click anywhere else in
+ * the head does not toggle. A .qbar after the head holds a .qpick line (the picked-list
  * text of the question, or the "noPick" string). It shows only while the section is collapsed. A
  * collapsed section shows only its head and its .qbar. Every section starts open, and nothing but
  * the user's click collapses it: no pick, no load. The one exception is a section with
  * data-settled: the page answered it for the user and it has nothing new, so it starts collapsed.
  * With no saved entry it gets its recommendation picked on load. A hash link to it opens it, and
- * the user can open it and change the answer. In Focus Mode the head does not toggle.
+ * the user can open it and change the answer. In Focus Mode the caret hides.
  *
  * Focus Mode: a .focusbar before the first zone, with a button.focus-toggle ("focusOn" or
  * "focusOff"). On, it sets data-focus on <html> and shows one section at a time: data-current on
@@ -463,34 +463,30 @@
     picked(s, value, added);
   }
 
-  // A head that folds what follows it: a click, or Enter or Space, calls toggle.
-  function switchHead(head, toggle) {
-    head.setAttribute("role", "button");
-    head.tabIndex = 0;
+  // The caret at the start of a head: a click on it, or Enter or Space, calls toggle. The rest of
+  // the head does nothing.
+  function addCaret(head, toggle) {
     var caret = document.createElement("span");
     caret.className = "qcaret";
-    caret.setAttribute("aria-hidden", "true");
+    caret.setAttribute("role", "button");
+    caret.setAttribute("aria-label", head.textContent.trim());
+    caret.tabIndex = 0;
     head.insertBefore(caret, head.firstChild);
-    head.addEventListener("click", function (e) {
-      // A term, a link, a button or a field in the head is not a toggle.
-      var hit = e.target.closest && e.target.closest("details, summary, a, button, input, textarea, label");
-      if (hit && head.contains(hit)) return;
-      toggle();
-    });
-    head.addEventListener("keydown", function (e) {
-      if (e.target !== head || (e.key !== "Enter" && e.key !== " ")) return;
+    caret.addEventListener("click", toggle);
+    caret.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
       e.preventDefault();
       toggle();
     });
     return caret;
   }
 
-  // The collapse: a click on the head toggles it. The head and the .qbar stay, the rest hides.
+  // The collapse: a click on the caret toggles it. The head and the .qbar stay, the rest hides.
   function bar(s) {
     var head = s.firstElementChild, caret = null;
     if (head) {
       head.dataset.qhead = "";
-      caret = switchHead(head, function () {
+      caret = addCaret(head, function () {
         if (!focusing()) collapse(s, s.dataset.collapsed === undefined);
       });
     }
@@ -500,7 +496,7 @@
     line.className = "qpick";
     b.appendChild(line);
     if (head) head.insertAdjacentElement("afterend", b); else s.appendChild(b);
-    s._bar = { bar: b, line: line, head: head, caret: caret };
+    s._bar = { bar: b, line: line, caret: caret };
     if (s.dataset.settled !== undefined) s.dataset.collapsed = "";
   }
   function collapse(s, on) {
@@ -513,8 +509,9 @@
       var on = s.dataset.collapsed !== undefined;
       s._bar.line.textContent = pickText(s) || t("noPick");
       s._bar.bar.hidden = !on;
-      if (s._bar.caret) s._bar.caret.textContent = on ? "▸" : "▾";
-      if (s._bar.head) s._bar.head.setAttribute("aria-expanded", on ? "false" : "true");
+      if (!s._bar.caret) return;
+      s._bar.caret.textContent = on ? "▸" : "▾";
+      s._bar.caret.setAttribute("aria-expanded", on ? "false" : "true");
     });
   }
 
@@ -645,8 +642,7 @@
     "html:not([data-focus]) section.q[data-collapsed] > :not([data-qhead]):not(.qbar) { display: none }\n" +
     "html[data-focus] section.q:not([data-current]), html[data-focus] .zone[data-zone]:not([data-current]) { display: none }\n" +
     ".qbar[hidden] { display: none }\n" +
-    "section.q > [data-qhead] { cursor: pointer }\n" +
-    "html[data-focus] section.q > [data-qhead] { cursor: auto }\n" +
+    "section.q > [data-qhead] > .qcaret { display: inline-block; min-width: 1.6em; cursor: pointer }\n" +
     "html[data-focus] .qcaret, html[data-focus] .qbar { display: none }\n" +
     "html[data-focus] .zone[data-zone] > :not(section.q):not([data-lead]) { display: none }\n" +
     "html[data-focus]:not([data-done]) .tail { display: none }\n" +

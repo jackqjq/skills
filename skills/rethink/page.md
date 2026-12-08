@@ -179,7 +179,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
 - **A question**, visible part, from top to bottom:
   1. The head: `<div class="qh">` as the first child of the `section.q`, with `Q<n>`, a title in
      plain words about the subject, the tag pill and the condition label. A title never starts
-     with a reference number. A click on the head folds or unfolds the question. A collapsed
+     with a reference number. A click on the caret of the head folds or unfolds the question. A collapsed
      question shows only its head and the `.qbar` that `grill.js` adds after it.
   2. The hang line, when the question hangs on something, in the hang line format. Example:
      `Challenge goal 1.2: <words>`, or `Challenge assumption (intention 2): <words>`.
@@ -251,10 +251,10 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   proposal, no challenge question and no open `foundation` question, give it `data-compact`. The page CSS then shows its questions
   compact, and gives the how zone the solid frame as the main body
   (`.zone[data-compact] ~ .zone[data-zone="how"]`).
-- **Collapse.** The head of each question is the fold control. There is no fold button.
-  `grill.js` makes the head clickable (`role="button"`, a tab stop, `aria-expanded`) and puts a
-  `span.qcaret` at its start: `▾` open, `▸` collapsed. A click on the head, or Enter or Space,
-  folds or unfolds the question. A click on a term or a link in the head does not. Every question
+- **Collapse.** The caret of each head is the only fold control. `grill.js` puts a `span.qcaret`
+  at the start of the head (`role="button"`, a tab stop, `aria-expanded`): `▾` open, `▸`
+  collapsed. A click on the caret, or Enter or Space on it, folds or unfolds the question. A click
+  on the title or anywhere else in the head does nothing. Every question
   starts open. Only the user's click folds it: a pick never does, and a load never does. The one
   exception is a question that carries `data-settled`: the page answers it for the user, and it has
   nothing new to review since the last round. Today that is a settled Q1, and the rule holds for
@@ -262,9 +262,9 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   `.qbar`. The user can open it and change the answer, and a link to it opens it. The fold is
   presentation only: it is not a skip and not an approval. A
   collapsed question shows its head and a `<div class="qbar">` with a `.qpick` line: its answer as
-  in the picked list. `grill.js` adds the display rules of the collapse and a pointer cursor on
-  the head. The page CSS styles `.qcaret`, `.qbar` and `.qpick`, and a hover and focus state on
-  the head.
+  in the picked list. `grill.js` adds the display rules of the collapse, and the width and pointer
+  cursor of the caret. The page CSS styles `.qcaret`, `.qbar` and `.qpick`, and a hover and focus
+  state on the caret. The head has no hover state.
 - **Focus Mode.** `grill.js` adds a `<div class="focusbar">` with a `button.focus-toggle` before the
   first zone. On, it shows one question at a time, with a `.focusnav` at its end: `button.back`,
   the `.pos` line and `button.next`. A pick never moves on, because the user may pick more than
