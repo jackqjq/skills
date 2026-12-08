@@ -199,6 +199,7 @@ The other ways start from the intention, not from the user's proposal. A way may
 proposal. "Do nothing" and "delete something" are always checked, each with its cost: the
 `Against:` line of an intention carries "do nothing", and the `Against:` line of a goal carries
 "delete it". Each way is an answerable option of a challenge question, never only a row of the reading.
+An option that drops a Q1 goal names that goal in its name, for example "drop goal 2.1: <words>".
 
 **The recommendation follows the facts.** When a question has more than one option, each option
 gets three reasons, all from looked-up facts:

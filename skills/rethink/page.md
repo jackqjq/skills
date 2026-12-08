@@ -137,7 +137,9 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   changes between rounds. The header under it has the plan block, the header line, and from round 2
   the since line. It has no other prose.
 - **The plan block** comes first, in `<div class="plan">`. One sentence holds the core idea and the
-  outcome, as if the user takes every recommendation. Then one drawing shows the whole proposal.
+  outcome, as if the user takes every recommendation. Wrap each value in it that comes from a
+  question in `<span class="val" data-from="<n>">` with a `.mark` child, as in the restatement, so
+  `grill.js` marks each open value. Then one drawing shows the whole proposal.
   Its form follows the content: a UI wireframe, a flow or a timeline (*The lead drawing*). Each part
   of the drawing carries the question that decides it and its state, `decided` or `open`, as a link
   `<a href="#q<n>">`. The restatement stays in its fold.

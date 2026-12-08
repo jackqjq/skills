@@ -80,7 +80,15 @@ session's context) to write the defense. A host with no subagent tool → stop w
 defense needs a fresh agent.
 
 The defense agent gets the target, the review and the target's goals when the target states them.
-It may read the files around the target. It changes no file. For each comment it writes:
+It may read the files around the target. It changes no file.
+
+**A round that already has answers.** The plan block and the restatement of a round assume every
+recommendation (SKILL.md › *The restatement*). An answer that came after the publish can differ
+from them, and that is no defect: the next round rewrites them from the answers. Tell the reviewer
+and the defense to judge the round as it was published. Give the defense the answers only to say
+whether a comment still changes anything.
+
+For each comment the defense writes:
 
 ```
 C<n> · <confirmed | partly | rebutted>
