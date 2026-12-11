@@ -5,7 +5,7 @@ description: >-
   Interview the user about a request, problem first, until the user understands it better and the
   intent is shared. Use it on `/rethink`, or when the user asks to grill, pressure-test, vet or
   sanity-check a request, a plan or a proposal. It ends with one brief and starts no work. With
-  `--review`, a model of the other side reviews a document, a text or the open round, a fresh agent
+  `--review`, a fresh reviewer reviews a document, a text or the open round, a fresh agent
   defends it, and each comment becomes a question of a grill round.
 ---
 
@@ -14,7 +14,7 @@ description: >-
 `/rethink <text | path>`. The input is the request as free text, or the path of a file that holds
 it. Each round goes on a page (*The page*). Plain words such as "just words" give the chat format.
 
-`/rethink --review [--model <gpt|claude|model name>] [<doc path> | <text>]` is the review mode. Its
+`/rethink --review [--reviewer <cli>[:<model>]] [<doc path> | <text>]` is the review mode. Its
 rules are in [`review.md`](review.md). A grill never runs a review by itself. A review runs only when
 the user asks for it with `--review`.
 
@@ -80,10 +80,10 @@ The direction part also keeps these rules:
   line: the rule and the fact. The round then gives an option to reopen that rule. With no contrary
   fact, say nothing. A contrary fact against a decided `foundation` is listed the same way, with no
   option.
-- **A joined card or doc.** When the user says yes to a card or a doc that joins the grill, read
+- **A joined doc.** When the user says yes to a doc that joins the grill, read
   its content and infer the abstract intentions behind it. An intention that matches a Q1 row
   merges into that row with no change mark, so a settled Q1 stays settled and folded. Only a new
-  intention adds a Q1 row, marked `new` and `I inferred`. The content of the card never becomes a
+  intention adds a Q1 row, marked `new` and `I inferred`. The content of the doc never becomes a
   Q1 item. The yes to the join is a decided answer: Q1 never asks it again.
 
 **Every answer guides the next round.** Before a round looks up facts, writes its questions and
@@ -134,7 +134,7 @@ with the last round:
   through before its new words. A deleted item stays struck through for one round, with its reason
   in a few words. An unchanged item has no mark and shows dimmed.
 - A direction question is `new`, `changed` or `asked again`. In a changed question, each changed
-  panel, card or line carries the `changed` mark, and its changed words show as del/ins. A question
+  drawing panel, option panel or line carries the `changed` mark, and its changed words show as del/ins. A question
   that the last round asked and this round drops is listed in the since line, with its reason.
 - The since line, under the header line, counts the changes and names where they are. With no
   change in the direction part, it says so in one line.
@@ -158,7 +158,7 @@ challenge question of its item, else Q1.
 
 | kind | what it holds | the test |
 |---|---|---|
-| intention | why the user makes the request: the pain to remove, or the thing to get | ask "why" once more, and the answer is still this line. It names no act on a card, a doc or the grill (add, join, keep, drop, "decide whether X is still needed"): such an act is a decision, and its answer goes to the earlier-decisions fold. It still tells this request from others: another intention would mean other goals ("make the system better" is too high) |
+| intention | why the user makes the request: the pain to remove, or the thing to get | ask "why" once more, and the answer is still this line. It names no act on a doc or the grill (add, join, keep, drop, "decide whether X is still needed"): such an act is a decision, and its answer goes to the earlier-decisions fold. It still tells this request from others: another intention would mean other goals ("make the system better" is too high) |
 | assumption | what must be true for the goal to serve the intention | when it is false, the goals of this row are wasted |
 | goal | an outcome the user can see when the work is done, in one level | a line that names a mechanism, a file or a UI part is a how, not a goal |
 | non-goal | an outcome that someone would expect, and that this request leaves out | it leaves out an outcome. A way that was rejected does not go here |
@@ -191,8 +191,8 @@ that serves the intention better.
 
 The tags and the results are research terms. The page shows only this: each item that got no
 question gets one line in the checked fold, which says why the item holds. Write it from the
-user's side, never as `Against:`. Example: "With no change, each card like this still needs your
-go." A `nothing found` fact says so: "No fact against it was found. Looked at: …". An item whose
+user's side, never as `Against:`. Example: "With no change, each doc like this still needs your
+review." A `nothing found` fact says so: "No fact against it was found. Looked at: …". An item whose
 case became a question is not in the fold: its question holds it.
 
 The other ways start from the intention, not from the user's proposal. A way may be bigger than the
@@ -215,7 +215,7 @@ gets three reasons, all from looked-up facts:
 
 The case against the recommendation has a reply, unless no option's case has one. Then its last
 reasoning step says why its case costs the least. An option that is not recommended needs no
-special mark: its card shows its three lines, and the last step of the reasoning names what it
+special mark: its option panel shows its three lines, and the last step of the reasoning names what it
 loses to. When a looked-up fact goes against the proposal, the recommendation is
 the other way. The proposal is then a plain option, marked as the user's own words. With no fact
 against it, the proposal may be the recommendation. Never oppose without a looked-up fact. One
@@ -315,7 +315,7 @@ blocks it. Such a way is an option like every other way:
   question that rests on it and the old answer shown. Each earlier decision that the change voids
   is asked again in that round, with "drop it" as the recommendation.
 - A way that conflicts with a decided `foundation` is listed with its cost and its changes note, and
-  the sentence "write `reopen the foundation` in Other". It has no option card.
+  the sentence "write `reopen the foundation` in Other". It has no option panel.
 - Only the user's answer reopens a decided rule. You never reopen one.
 
 ### The tags
@@ -329,7 +329,7 @@ the user writes "reopen the foundation".
 
 **`try first`** marks a hands-on choice: clicks, keys, motion, timing, or density on real data. A
 picture cannot decide it. It keeps at most 2 candidates. By default the brief lists it under
-`Left open`, with its candidates, as a choice to try in a prototype. A caller may send it elsewhere.
+`Left open`, with its candidates, as a choice to try in a trial build. Another skill may send it elsewhere.
 
 ### The restatement
 
@@ -343,7 +343,7 @@ Conditions: <each condition that must hold>
 ```
 
 On the page, each value that comes from an unanswered question carries the mark "(recommended,
-open)" (page.md). A caller may add more lines after these (*A caller may set*). A prototype's decided changes go in
+open)" (page.md). Another skill may add more lines after these (*What another skill may set*). A trial build's decided changes go in
 the restatement, one line each, and each dropped change is named as dropped.
 
 ### Never
@@ -420,16 +420,16 @@ inlines.
   3. With neither, write the round as Markdown in chat: the since line, the same questions, the
      restatement, and the answer block as a fenced template. No visuals. A change mark is a tag
      such as `[new]`. Old words are `~~struck~~`.
-- **Language.** The page uses the language that the user writes in this session. A caller may fix
+- **Language.** The page uses the language that the user writes in this session. Another skill may fix
   it. Option values and the answer block stay English, because they are read back.
 - **The final page.** When the grill ends, republish the same page with the `Final ·` or
-  `Stopped ·` title: the outcome and the brief, no questions (page.md). A caller may add the
+  `Stopped ·` title: the outcome and the brief, no questions (page.md). Another skill may add the
   next-step block (page.md).
 
 ## The end
 
-The grill ends with two things: the final page and one brief. The brief goes in chat, unless a
-caller sets another place. It has these lines:
+The grill ends with two things: the final page and one brief. The brief goes in chat, unless
+another skill sets another place. It has these lines:
 
 ```
 Request: <the request as decided, in one or two sentences>
@@ -447,7 +447,7 @@ Left open:
 so in `Request`. A review adds its `Review:` section (review.md › *The end*). The skill writes no
 other file and starts no work, except the changes of a document review.
 
-## A caller may set
+## What another skill may set
 
 Another skill can load this skill and set these four parameters. Each one has a default.
 

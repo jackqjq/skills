@@ -92,7 +92,7 @@ The page writes the other labels in the page language too. Their English default
 | the user's proposal mark | `(your own words)` |
 | the recommendation | `A · Yes — <rec>`, with the pill `recommended` |
 | the question part labels | `What each option is`, `Why` |
-| the option card lines | `Recommended because`, `Why pick it`, `Against`, `Reply to the case against` |
+| the option panel lines | `Recommended because`, `Why pick it`, `Against`, `Reply to the case against` |
 | the reply line when none was found | `Nothing found. Looked up: <what>.` |
 | the panel titles | `Now`, `After · <letter>` |
 | the question fold | `Details` |
@@ -116,13 +116,13 @@ State each thing once, in its one home. Never repeat a fact in two homes.
 |---|---|
 | the whole proposal at a glance | the plan block: one sentence and one drawing |
 | what the round asks | the header line: the count of direction and how questions |
-| what changed since the last round | the since line (counts and where), and the change mark on each item, question, panel and card |
+| what changed since the last round | the since line (counts and where), and the change mark on each item, question, drawing panel and option panel |
 | the question | the ask line of its question |
 | the state today | the one "Now" drawing of its question |
 | what a way is (its result) | its panel in the what row |
-| why to pick a way or not (for, against, the reply to the case against) | its option card |
-| a decided rule that the way changes | the changes note, last on its option card |
-| the recommendation and its reasoning | the first option card: the pill and the `Recommended because` steps |
+| why to pick a way or not (for, against, the reply to the case against) | its option panel |
+| a decided rule that the way changes | the changes note, last on its option panel |
+| the recommendation and its reasoning | the first option panel: the pill and the `Recommended because` steps |
 | other evidence (fact tables, long diagrams, counts) | the `Details` fold of its question |
 | assumptions, and each case that gives no question | the checked fold at the end of the page |
 | the restatement, the decisions of earlier rounds, the reading | the folds after the checked fold |
@@ -145,7 +145,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   `<a href="#q<n>">`. The restatement stays in its fold.
 - **The change marks** (SKILL.md › *Show the change*). From round 2, the user sees the change at a
   glance, before any reading. A `new` or `changed` mark is a pill in the accent colour, and its
-  item, question, panel or card gets a left bar in the same colour. A changed text shows the old
+  item, question, drawing panel or option panel gets a left bar in the same colour. A changed text shows the old
   words in `<del>` before the new words in `<ins>`. A `deleted` Q1 item stays one round, struck
   through, with its reason. An unchanged Q1 item has no mark and is dimmed, but stays readable. An
   `asked again` question is never dimmed, because it still needs an answer. Each since-line entry
@@ -158,12 +158,12 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   items. Each item shows its kind and id, its words, its source mark and, from round 2, its change
   mark. A
   challenged item also shows a pointer pill to its question, for example `→ Q3`. Nothing else: no
-  against line and no fact. At phone width each row stacks into one card, and the table never
+  against line and no fact. At phone width each row stacks into one block, and the table never
   scrolls sideways.
 - **Q1 has two options**, with the Q1 options: `A` (the recommendation, `data-rec="A"`) and `B`.
 - **The reading** (SKILL.md › *The reading*) is one `<details class="fold" id="reading">`, closed,
   in the tail. It holds one table with the reading columns, and each row of it is a
-  `<tr data-row="<n>">`. With Q1 = B, `grill.js` moves the fold under the option cards of Q1, opens
+  `<tr data-row="<n>">`. With Q1 = B, `grill.js` moves the fold under the option panels of Q1, opens
   it, and adds one `input.fix` per row, with the `fixRow` string as its placeholder. With Q1 not B,
   the fold goes back to the tail and the fields hide. Their text stays, and it counts only while
   Q1 = B. The answer line of Q1 then holds each correction with its row number (SKILL.md › *The
@@ -190,7 +190,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   4. The what row, under the label `What each option is`, when the question has more than one
      option. It replaces the lone "Now" drawing.
   5. At most one situation line, then the ask line.
-  6. The why list, under the label `Why`: the option cards, in one vertical list.
+  6. The why list, under the label `Why`: the option panels, in one vertical list.
   7. The Other field.
   8. One `<details class="more">` fold, label `Details`, closed. It holds every evidence table,
      long diagram and extra fact. No fold when there is nothing to put in it.
@@ -199,14 +199,14 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   option that changes nothing gets a panel too: the Now drawing, marked unchanged. A click on a
   panel picks its option. The recommended panel has a dotted border that is not blue. The pick
   (`.picked`) has a solid blue border. At phone width the panels stack, "Now" on top.
-- **The option card** holds the reasons for and against one option, never what it is:
+- **The option panel** holds the reasons for and against one option, never what it is:
 
   ```html
   <div class="opt rec" data-pick="A">
     <label><input type="checkbox" value="A"><span class="name">A · Yes — <the way></span></label>
-    <div class="why"><b>Recommended because</b><ol>    (first card only)
+    <div class="why"><b>Recommended because</b><ol>    (first option panel only)
       <li>…a looked-up fact…</li><li>…what follows…</li><li>…why it beats B…</li></ol></div>
-    <div class="ln for"><b>Why pick it</b> …</div>          (every other card)
+    <div class="ln for"><b>Why pick it</b> …</div>          (every other option panel)
     <div class="ln ag"><b>Against</b> …the strongest looked-up case…</div>
     <div class="ln re"><b>Reply to the case against</b> …the best answer, with its fact…</div>
       or, when no reply was found:
@@ -216,24 +216,24 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   ```
 
   The `.name` is the way in one sentence. It must read alone, because the picked list shows only
-  it. The order on a card is the name, the reasons for, Against, the reply to it and the changes note. Each
+  it. The order on an option panel is the name, the reasons for, Against, the reply to it and the changes note. Each
   `.ln` line is one `<div>` line, never a `<p>`: the parser closes a `<p>` at a `<details>` start tag. More goes to the `Details` fold. The recommendation comes first, with its
-  pill, never preselected. When the recommendation leaves the proposal, the proposal card is marked
+  pill, never preselected. When the recommendation leaves the proposal, the option panel of the proposal is marked
   as the user's own words. A `details.term` goes in a `.ln` line, never inside the `<label>`.
 - **The reasons** (SKILL.md › *Challenge first*):
-  - For. The first card has the reasoning `Recommended because`: an ordered list of at most 3
-    steps, one line each, visible, the strongest part of the card after its name. Each step is a
+  - For. The first option panel has the reasoning `Recommended because`: an ordered list of at most 3
+    steps, one line each, visible, the strongest part of the option panel after its name. Each step is a
     looked-up fact or what follows from it. The last step says why it beats the next best option,
-    named by its letter. Every other card has one `Why pick it` line: the best looked-up case for
+    named by its letter. Every other option panel has one `Why pick it` line: the best looked-up case for
     it, from the side of someone who would pick it.
-  - Against. Every card has one `Against` line: the strongest looked-up case.
+  - Against. Every option panel has one `Against` line: the strongest looked-up case.
   - Reply to the case against. One line right under it, in a plain style: the best answer, with a
     looked-up fact or a decided thing. When no reply was found, the line says so and names what
     was looked up, in a few words.
   - A case against where nothing was found says what was looked up, and has no reply line.
-  - Q1, and a question with one option, has no what row and no reasons on its cards.
+  - Q1, and a question with one option, has no what row and no reasons on its option panels.
 - **A challenge question** hangs on its Q1 item by the hang line. It shows the fact and the weak
-  point, and has the other ways as cards. It has no opening case-against line. A challenge question
+  point, and has the other ways as option panels. It has no opening case-against line. A challenge question
   on an item that is not the intention carries `data-if` on the question of its row's intention,
   when that question exists.
 - **Every table has a number column** first, header `#`, from 1 in each question (SKILL.md ›
@@ -271,7 +271,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   first zone. On, it shows one question at a time, with a `.focusnav` at its end: `button.back`,
   the `.pos` line and `button.next`. A pick never moves on, because the user may pick more than
   one option or fix a misclick. The user clicks Next. Next goes to the next question with no
-  answer. An option card that needs words in the Other field carries `data-text`: its pick puts
+  answer. An option panel that needs words in the Other field carries `data-text`: its pick puts
   the cursor in the Other field. Back goes to
   the question before. A question whose condition does not hold is skipped. While the user
   answers, Focus Mode hides the
@@ -295,7 +295,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   (`data-pick="<letter>"`), as del/ins of the target's text. `no change` gets no panel. The
   choices are at most three, the recommendation first, with the comment question labels. At phone
   width the two panels stack, the comment on top.
-- **The changes note.** A way that conflicts with a decided thing keeps its card. The card ends
+- **The changes note.** A way that conflicts with a decided thing keeps its option panel. The panel ends
   with one `<p class="changes">` in the changes note format, apart from the reasons (a top rule or
   a gap), in the amber notice colour, not the warn colour. Example: `Changes a decided rule:
   pricing-rules rule 3 (one price per plan). Re-asked next round: R2 Q3 (the trial length)`. With
@@ -314,7 +314,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
 - **A dimmed block.** `grill.js` sets `data-off` on a block while its condition is unmet. Its
   options stay clickable: a pick there is an early answer (SKILL.md › *Conditions*), with no
   toggle. A pending block is not dimmed. The label reads the `pending`, `met` or `unmet` string.
-  Style the three `data-state` values. The page CSS dims only the cards and the panels of a block
+  Style the three `data-state` values. The page CSS dims only the option panels and the drawing panels of a block
   with `data-off` (`[data-off] label`, `[data-off] [data-pick]`), never the whole section. The
   Other field never dims.
 - **The lead drawing.** The user must see what a question asks from its "Now" drawing at a glance.
@@ -347,7 +347,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   `Q<n> · <the .name of the pick>`. The page CSS hides `#picked:empty`.
 - **The answer block** is a read-only
   `<pre id="answer" data-header="rethink <slug> round <n>" data-session="<session id>">` with a
-  `#copy` button. The header word is `rethink`, unless a caller sets another. The session id is
+  `#copy` button. The header word is `rethink`, unless another skill sets another. The session id is
   `<slug>-<YYYYMMDDHHMMSS>`, made once in round 1 of a grill session. Every later round of that
   session copies it unchanged. A new session on the same request makes a new one. `grill.js`
   saves the answers of the round in `localStorage` under the session id and the header after
@@ -358,7 +358,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   the next round reads it back first. Else, in a contested round, a paste with no open question
   gets `howNext`, never `ends`. A pick of another direction gets `howNext`. A plain letter that
   is not the recommendation still gets `ends` (SKILL.md › *Read the paste back*). Give each option
-  card of another direction (SKILL.md › *The direction part*) `data-turn`, so `grill.js` can
+  option panel of another direction (SKILL.md › *The direction part*) `data-turn`, so `grill.js` can
   tell. The block and its status line are the last things on the page. `grill.js` gives the
   button a `data-state` of `copied` or `selected` for 1.5 s
   after each click. The page CSS styles `button#copy[data-state]`.
@@ -369,9 +369,9 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   lists each such pick above the brief, under the not-recommended heading: the question, the pick
   and its `Against` line from that round. This list replaces a read-back round. Put the brief in a read-only `<pre id="brief">`, with a
   `<button data-copy="brief">` beside it. `grill.js` copies the text and sets the button's
-  `data-state` like `#copy`. The page CSS styles `button[data-copy][data-state]`. A caller that
+  `data-state` like `#copy`. The page CSS styles `button[data-copy][data-state]`. A skill that
   sends the result elsewhere may drop the brief block.
-- **The next-step block**, a caller option. A caller may put on the final page the commands that the
+- **The next-step block**, an option for another skill. Such a skill may put on the final page the commands that the
   user runs next, in a read-only `<pre id="next">`, one command per line, with a
   `<button data-copy="next">` beside it. `grill.js` copies it like the brief. No command → no
   next-step block.
@@ -380,13 +380,13 @@ State each thing once, in its one home. Never repeat a fact in two homes.
 
 - Never publish a question with no "Now" drawing, or with a drawing of prose alone. Check each
   `section.q` before each publish.
-- Never list the options a third time: no option table, and no paragraph that repeats a card.
+- Never list the options a third time: no option table, and no paragraph that repeats an option panel.
 - Never publish a panel of prose alone.
 - Never put an against line or a fact in the Q1 table, and give Q1 no `Details` fold.
 - Never publish round 2 or later with no since line, or with a changed item that has no change
   mark.
 - Never write a case that failed as `Against:` on the page, or show the research tags and results.
-- Never publish an option card without its for, its against, and the reply to the case against,
+- Never publish an option panel without its for, its against, and the reply to the case against,
   except a case against where nothing was found. Never invent a reply.
 - Never write a bare reference such as "rule 7" or "2.2" (SKILL.md › *Numbers*).
 - Never show a decorative visual. A picture that removes no text is decorative.

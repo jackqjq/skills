@@ -8,11 +8,11 @@
  *     <div class="qh">Q3 · …title…</div>                             (the head: the first child)
  *     <span class="cond">counts only if Q1 = A or B</span>          (only with data-if)
  *     <div class="panel" data-pick="A">…After · A drawing…</div>     (the what row, a click picks A)
- *     <div class="opt" data-pick="A">                                (the option card, one per choice,
+ *     <div class="opt" data-pick="A">                                (the option panel, one per choice,
  *                                                                     data-turn when it is another direction,
  *                                                                     data-text when it needs words in Other)
  *       <label><input type="checkbox" value="A"><span class="name">A · …</span></label>
- *       <p class="ln">…</p>                                           (a click on the card picks A)
+ *       <p class="ln">…</p>                                           (a click on the panel picks A)
  *     </div>
  *     <textarea class="other"></textarea>
  *   </section>
@@ -34,14 +34,14 @@
  *   <button id="copy">Copy</button>
  *   </div>
  *   <pre id="brief">…</pre> <button data-copy="brief">Copy</button>   (final page only)
- *   <pre id="next">…</pre> <button data-copy="next">Copy</button>     (final page, a caller option)
+ *   <pre id="next">…</pre> <button data-copy="next">Copy</button>     (final page, an option for another skill)
  *   a JSON script block with id="grill-strings": {"met": "…", …}   (optional, see page.md)
  *
  * A question needs one pick. More than one pick is a doubt between ways: the next round compares
  * them. A click on a picked choice unpicks it. A click on a [data-pick] element toggles its choice,
  * unless the click is inside a label, details, a, button, input or textarea of that element.
  *
- * Sets: .picked on each picked choice's label and its [data-pick] card or panel · data-multi on a section with more
+ * Sets: .picked on each picked choice's label and its [data-pick] option panel or drawing panel · data-multi on a section with more
  * than one pick, and the "multi" string in its .multi line (added before the Other field, empty
  * otherwise) · data-state="pending|met|unmet" on a conditional section and its .cond ·
  * data-off on a section whose condition does not hold (unmet): CSS dims it, but its choices stay
@@ -60,7 +60,7 @@
  * has data-turn, else "ends". A plain letter that is not the recommendation still ends the grill.
  *
  * The reading: one td.fixcell per row of #reading, with an input.fix (the "fixRow" placeholder) in
- * each tr[data-row]. While Q1 has B among its picks, #reading moves under the last option card of
+ * each tr[data-row]. While Q1 has B among its picks, #reading moves under the last option panel of
  * Q1, opens, and gets data-fixing. Else it goes back to its place in the tail. While Q1 = B, its
  * answer line joins the Other text and each filled correction: "1 no: <text> · row <n>: <fix>".
  *
@@ -227,9 +227,9 @@
     if (!reading || !q1) return;
     var on = fixing();
     if (on && !q1.contains(reading)) {
-      var cards = q1.querySelectorAll(".opt");
-      if (!cards.length) cards = q1.querySelectorAll("label");
-      var last = cards[cards.length - 1];
+      var optPanels = q1.querySelectorAll(".opt");
+      if (!optPanels.length) optPanels = q1.querySelectorAll("label");
+      var last = optPanels[optPanels.length - 1];
       var o = q1.querySelector(".other");
       if (last && last.parentNode) last.insertAdjacentElement("afterend", reading);
       else if (o) o.parentNode.insertBefore(reading, o);
@@ -454,7 +454,7 @@
     });
   }
 
-  // A click on a card or panel toggles its choice.
+  // A click on an option panel or drawing panel toggles its choice.
   function choose(s, value) {
     var added = false;
     choices(s).forEach(function (r) {

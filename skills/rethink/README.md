@@ -296,10 +296,10 @@ Such an answer is an early answer. It is not a vote for its condition. It carrie
 ### Review Mode
 
 ```
-/rethink --review [--model <gpt|claude|model name>] [<doc path> | <text>]
+/rethink --review [--reviewer <cli>[:<model>]] [<doc path> | <text>]
 ```
 
-A second opinion from a model that does not share the session's bias. In Claude Code the reviewer is `codex exec`. In Codex it is `claude -p`. `--model` picks the side, or a model name of one side. The reviewer runs in its own session, with read-only tools, and judges on its own. When its CLI is missing, the skill stops and says what to install. It never falls back to the same model.
+A second opinion from a fresh reviewer: an agent CLI that runs in its own session, with no chat context and read-only tools, and judges on its own. By default it is the same vendor as the host: `claude -p` in Claude Code, `codex exec` in Codex. `--reviewer <cli>[:<model>]` picks another CLI or model, for example `--reviewer codex` for a reviewer of another vendor. `--model` is an alias. The skill detects the installed CLIs from a small table, so a new CLI needs one new row. A same-vendor reviewer shares more of the host's bias. A reviewer of another vendor shares less. When the chosen CLI is missing, the skill stops and lists the CLIs it found.
 
 A fresh agent then writes a defense: for each comment, it confirms it, partly confirms it with its own fix, or rebuts it with reasons.
 
@@ -315,7 +315,7 @@ A plain-text interaction is also supported.
 
 ```
 /rethink <text | path>
-/rethink --review [--model <gpt|claude|model name>] [<doc path> | <text>]
+/rethink --review [--reviewer <cli>[:<model>]] [<doc path> | <text>]
 ```
 
 Pass the request as free text, or as the path of a file that holds it. Add `--review` for a cross-model review (*Review Mode*).

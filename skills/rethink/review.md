@@ -1,8 +1,8 @@
 # rethink — the review mode
 
-`/rethink --review [--model <gpt|claude|model name>] [<doc path> | <text>]`.
+`/rethink --review [--reviewer <cli>[:<model>]] [<doc path> | <text>]`.
 
-A model of the other side reviews the target. A fresh agent writes a defense. Each comment and its
+A fresh reviewer reviews the target. A fresh agent writes a defense. Each comment and its
 defense become one question of a grill round. The user decides each comment on the page.
 
 A review runs only when the user asks for it with `--review`. A grill never runs a review by itself.
@@ -19,39 +19,44 @@ A review runs only when the user asks for it with `--review`. A grill never runs
 
 ## The reviewer
 
-The reviewer is a model of the other side, in its own session.
+The reviewer is a fresh process of an agent CLI. It has none of this session's chat. It reads and
+changes no file. It judges on its own.
 
-| host | default reviewer |
-|---|---|
-| Codex | `claude -p` with its default model |
-| any other host | `codex exec` with its default model |
+**Pick the reviewer.** Take the first rule that gives a CLI:
 
-`--model` picks the side:
+1. `--reviewer <cli>[:<model>]`, for example `--reviewer codex` or `--reviewer claude:opus`.
+   `--model <name>` is an alias. A bare name picks the CLI by its prefix (*The known CLIs*).
+2. The CLI of the host. Claude Code uses `claude`. Codex uses `codex`.
+3. The first CLI that the detection finds (*The detection*). This applies when the host is unknown
+   or its own CLI is missing.
 
-| `--model` | the side |
-|---|---|
-| `gpt` | `codex exec`, its default model |
-| `claude` | `claude -p`, its default model |
-| a name that starts with `gpt`, `codex`, or `o` and a digit | `codex exec -m <name>` |
-| a name that starts with `claude`, `opus`, `sonnet` or `haiku` | `claude -p --model <name>` |
+The default is the same vendor as the host. To get a reviewer of another vendor, pass `--reviewer`
+with that CLI. A reviewer of the same vendor shares more of the host's bias. A fresh session with
+no chat context removes only part of it.
 
-Any other name → stop with one line: the name matches no side, pass `gpt`, `claude` or a model name
-of one side.
+**The known CLIs.** One row for each CLI. A new CLI needs one new row.
 
-**A missing CLI.** Check the chosen CLI with `command -v codex` or `command -v claude`. When it is
-missing, stop with one line: what is missing, and what to do (install it, or pass `--model` for the
-other side). Never fall back to the host's own model without the user's word.
+| cli | read-only command | model flag | model names |
+|---|---|---|---|
+| `claude` | `claude -p --allowedTools Read,Grep,Glob < <scratch>/prompt.md > <scratch>/review.md` | `--model <name>` | start with `claude`, `opus`, `sonnet` or `haiku` |
+| `codex` | `codex exec -s read-only -C <dir> --skip-git-repo-check -o <scratch>/review.md - < <scratch>/prompt.md` | `-m <name>` | start with `gpt`, `codex`, or `o` and a digit |
 
-**The command.** The reviewer reads and changes no file. It may read the files around the target to
-check facts. `<dir>` is the folder of the target. For text or a round, it is the current folder.
+Put the model flag after the command name. With no model, the CLI uses its own default. The model
+name goes to the CLI as given. The skill does not list models. `<dir>` is the folder of the target.
+For text or a round, it is the current folder.
 
-```sh
-codex exec -s read-only -C <dir> --skip-git-repo-check -o <scratch>/review.md - < <scratch>/prompt.md
-claude -p --allowedTools Read,Grep,Glob < <scratch>/prompt.md > <scratch>/review.md
-```
+**The detection.** Run `command -v <cli>` for each row. A CLI that is on the PATH is available.
 
-Write the prompt to a scratch file, never into the command line. Put the text, or the round's page
-content and request, in that file too.
+- A name that matches no row and has no `<cli>:` part → stop with one line. Say that the name
+  matches no known CLI. List the available CLIs.
+- The chosen CLI is missing → stop with one line. Say what is missing. List the available CLIs, and
+  say that `--reviewer <cli>` picks one of them.
+- No CLI is available → stop with one line. Say that no known reviewer is installed.
+
+Never use the host's own model as the reviewer without the user's word.
+
+**The command.** Write the prompt to a scratch file, never into the command line. Put the text, or
+the round's page content and request, in that file too.
 
 **The prompt.** The reviewer is critical and judges on its own. It never sees the defense or this
 session's chat. The prompt says:
