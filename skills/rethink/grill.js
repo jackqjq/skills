@@ -86,7 +86,8 @@
  * data-lead and show. Every other element of a zone that is no section hides, and so
  * does the .tail. With no question left, the position line reads "focusDone", <html> gets
  * data-done, the .tail shows, and the answer block scrolls into view. Off shows every section
- * again. The answers stay as they are in both views. grill.js adds one <style> with only the
+ * again. The answers stay as they are in both views. A sticky or fixed .focusbar gets a
+ * scroll-margin-top on the shown section, so the bar never hides its head. grill.js adds one <style> with only the
  * display rules of the collapse and of Focus Mode.
  *
  * Saves the picks, the Other texts and the reading corrections in localStorage after each
@@ -568,6 +569,12 @@
     var list = steps(), i = list.indexOf(s);
     nav._pos.textContent = t("position", { i: i + 1, n: list.length });
     nav._back.disabled = i <= 0;
+    reveal(s);
+  }
+  function reveal(s) {
+    var cs = getComputedStyle(focusBar);
+    var stuck = cs.position === "sticky" || cs.position === "fixed";
+    s.style.scrollMarginTop = stuck ? focusBar.offsetHeight + (parseFloat(cs.top) || 0) + "px" : "";
     s.scrollIntoView({ block: "start" });
   }
   // The elements right before a section, back to the section before it, show with it: a zone
@@ -603,7 +610,7 @@
       qs.forEach(function (x) { delete x.dataset.current; });
       document.querySelectorAll(".zone[data-current]").forEach(function (z) { delete z.dataset.current; });
       if (nav && nav.parentNode) nav.parentNode.removeChild(nav);
-      if (current) current.scrollIntoView({ block: "start" });
+      if (current) reveal(current);
     }
     focusBtn.textContent = on ? t("focusOff") : t("focusOn");
     focusBtn.setAttribute("aria-pressed", on ? "true" : "false");
@@ -664,7 +671,7 @@
     if (!s) return;
     if (focusing()) { show(s); return; }
     collapse(s, false);
-    s.scrollIntoView({ block: "start" });
+    reveal(s);
   });
 
   // A copy button copies the text of one element: #copy copies #answer, and a

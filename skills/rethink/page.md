@@ -279,7 +279,9 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   tail once: with no question left, `grill.js` sets `data-done` on `<html>`. The heading and the line
   of a zone show only on the first question of that
   zone. Every answer stays when the user switches between Focus Mode and the standard view.
-  The page CSS styles `.focusbar` and `.focusnav`.
+  The page CSS styles `.focusbar` and `.focusnav`. The page may make `.focusbar` `sticky` or
+  `fixed`. Then `grill.js` scrolls each shown question to just below the bar, so the bar never
+  hides its head.
 - **The choices are checkboxes.** Each choice has a `<label>` with an
   `<input type="checkbox" value="<letter>">`, so the user may pick more than one way. A question
   needs one pick. A second pick makes `grill.js` show the `multi` line under the question, and the
