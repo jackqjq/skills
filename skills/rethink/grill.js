@@ -574,7 +574,9 @@
   function reveal(s) {
     var cs = getComputedStyle(focusBar);
     var stuck = cs.position === "sticky" || cs.position === "fixed";
-    s.style.scrollMarginTop = stuck ? focusBar.offsetHeight + (parseFloat(cs.top) || 0) + "px" : "";
+    // The browser rounds the scroll position, so 1px more keeps a fractional head below the bar.
+    var margin = Math.ceil(focusBar.getBoundingClientRect().height + (parseFloat(cs.top) || 0)) + 1;
+    s.style.scrollMarginTop = stuck ? margin + "px" : "";
     s.scrollIntoView({ block: "start" });
   }
   // The elements right before a section, back to the section before it, show with it: a zone
