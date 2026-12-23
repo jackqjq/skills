@@ -198,7 +198,12 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   option, titled `After · <letter>`. Each panel is a drawing with at most one caption line. An
   option that changes nothing gets a panel too: the Now drawing, marked unchanged. A click on a
   panel picks its option. The recommended panel has a dotted border that is not blue. The pick
-  (`.picked`) has a solid blue border. At phone width the panels stack, "Now" on top.
+  (`.picked`) has a solid blue border. The "Now" panel takes the full width of the what row, as
+  its own first line. The option panels share the lines below it, side by side. The page CSS does
+  this with one rule for the panel that has no `data-pick`, for example
+  `.what > .panel:not([data-pick]) { grid-column: 1 / -1 }`. A "Now" drawing is often a table, and
+  a table beside the option panels is too narrow to read. At phone width the panels stack, "Now"
+  on top.
 - **The option panel** holds the reasons for and against one option, never what it is:
 
   ```html
@@ -384,6 +389,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   `section.q` before each publish.
 - Never list the options a third time: no option table, and no paragraph that repeats an option panel.
 - Never publish a panel of prose alone.
+- Never put the "Now" panel in the same line as an option panel.
 - Never put an against line or a fact in the Q1 table, and give Q1 no `Details` fold.
 - Never publish round 2 or later with no since line, or with a changed item that has no change
   mark.
