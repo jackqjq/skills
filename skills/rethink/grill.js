@@ -9,7 +9,8 @@
  *     <span class="cond">counts only if Q1 = A or B</span>          (only with data-if)
  *     <div class="panel" data-pick="A">…After · A drawing…</div>     (the what row, a click picks A)
  *     <div class="opt" data-pick="A">                                (the option panel, one per choice,
- *                                                                     data-turn when it is another direction,
+ *                                                                     data-turn when it is another direction
+ *                                                                     or changes a later recommendation,
  *                                                                     data-text when it needs words in Other)
  *       <label><input type="checkbox" value="A"><span class="name">A · …</span></label>
  *       <p class="ln">…</p>                                           (a click on the panel picks A)

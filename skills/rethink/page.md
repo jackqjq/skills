@@ -318,6 +318,9 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   condition label text, for example `counts only if Q3 = A`. Point it at the nearest parent only. The parent carries the rest of the chain.
   Before each publish, read each body for a reference to another question. Give each one its
   `data-if`.
+- **A prerequisite question** (SKILL.md › *A prerequisite question*) sits before the question
+  whose recommendation it changes, with the lower number. It carries no `data-if`. Its line names
+  that question, and that question's reasoning names it.
 - **A dimmed block.** `grill.js` sets `data-off` on a block while its condition is unmet. Its
   options stay clickable: a pick there is an early answer (SKILL.md › *Conditions*), with no
   toggle. A pending block is not dimmed. The label reads the `pending`, `met` or `unmet` string.
@@ -366,7 +369,8 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   gets `howNext`, never `ends`. A pick of another direction gets `howNext`. A plain letter that
   is not the recommendation still gets `ends` (SKILL.md › *Read the paste back*). Give each option
   option panel of another direction (SKILL.md › *The direction part*) `data-turn`, so `grill.js` can
-  tell. The block and its status line are the last things on the page. `grill.js` gives the
+  tell. Give it also to each option of a prerequisite question that changes the recommendation of
+  a later question (SKILL.md › *A prerequisite question*): its pick gets `howNext` too. The block and its status line are the last things on the page. `grill.js` gives the
   button a `data-state` of `copied` or `selected` for 1.5 s
   after each click. The page CSS styles `button#copy[data-state]`.
 - **Language.** The page text uses the page language (SKILL.md › *The page*). Option values and the

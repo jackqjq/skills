@@ -137,6 +137,8 @@ Every implementation decision must trace back to the intent and the decisions on
 
 If an upstream decision changes, dependent decisions must be reconsidered. Questions whose conditions no longer hold become irrelevant.
 
+A question whose answer changes the recommendation of another question is asked before that question.
+
 Foundational decisions, such as data models, navigation models, design units, and primary actions, deserve special attention because of their downstream consequences.
 
 Do not polish details while the foundation remains unresolved.

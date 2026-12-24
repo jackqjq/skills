@@ -73,6 +73,8 @@ The direction part is a ladder of questions, in this order:
 A small input may need only Q1.
 
 The direction part also keeps these rules:
+- **A prerequisite comes first.** A question whose answer changes the recommendation of another
+  question sits before that question, whatever the ladder says (*A prerequisite question*).
 - **The re-ask on a changed intent.** Ask again only a decided question whose parent question or
   whose Q1 item changed, with the old answer shown. Every other decided question stays decided. A
   decided `foundation` is listed only, with its cost. It reopens only on the user's explicit word.
@@ -299,6 +301,26 @@ in the earlier-decisions fold with its condition, and it applies when the condit
 the condition is still not met at the end, it stays as one `if` line in the brief: "if Q<x> becomes
 <p>, Q<y> = <q>".
 
+### A prerequisite question
+
+A condition says whether a question counts. A prerequisite says what the recommendation of a
+question is. When the answer to question X changes the recommendation of question Y, X is a
+prerequisite of Y:
+- **X comes before Y**, with the lower number. This rule wins over the ladder order and the zone
+  order. Only Q1 stays first. A prerequisite of a direction question sits in the direction zone.
+- **X names Y.** The line of X says that its answer changes the recommendation of Y. Each option
+  of X that changes it carries `data-turn` (page.md).
+- **Y names X.** The recommendation of Y holds for the recommended answer of X. The first step of
+  its reasoning says so: "with Q<x> = <p> (<its subject>)". The option of Y that another answer
+  of X makes the recommendation says so in its reason for.
+- **The read-back.** When the answer to X is its recommendation, the answer of Y holds. Else work
+  out the recommendation of Y again from the answer to X. A pick of Y that is the new
+  recommendation holds. Every other answer of Y is not decided: the next round asks Y again, with
+  the new recommendation and the old answer shown. The grill does not end before that.
+
+Before each publish, read each question for an answer that changes the recommendation of another
+question. Move it before that question.
+
 ### A decided rule stays a way
 
 Never drop a way because a decided rule, or a direction the user rejected in an earlier round,
@@ -404,13 +426,16 @@ inlines.
     ends it. In any round, plain words that the grill is done end it. Each how question with no
     line is then not decided, and the brief names it under `Left open`.
   - A clean paste has only `yes` lines and plain letter lines: no `no:` text, no chat remark with
-    it, and no picked option that is another direction (`data-turn`, page.md). A letter that is not
+    it, and no picked option that is another direction or that changes the recommendation of a
+    later question (`data-turn`, page.md). A letter that is not
     the recommendation needs no read-back round, because a letter cannot be misread. Look up the
     facts once more. A new fact against a pick makes it a challenge question of a next round.
     Else the final page lists each such pick (page.md).
   - A paste that is not clean goes on. A `no:` text or a chat remark gets a next round, and the reading of that round has a row for
     it.
-    A picked other direction gets the next round with its how.
+    A picked other direction gets the next round with its how. A picked option that changes the
+    recommendation of a later question gets the next round with that question asked again
+    (*A prerequisite question*).
   - A wrong slug or round in the header → ask for a fresh copy. `stop`, or plain words to stop →
     the user stepped away. No paste → wait.
 - **The medium**, in this order:
