@@ -253,22 +253,9 @@ your advice, never a default: the page never calls it a default, never folds a h
 on load, and has no button that answers several questions at once. A question that the user
 did not touch, with no click, has no answer.
 
-A zone name says what the zone does, not whether answering is a duty. Each zone shows how many of
-its questions are still open.
-
-When you read the answer block, first work out each condition of the round again. A question whose
-condition does not hold is not answerable, and a missing line for it is not a miss. A line for it
-is an early answer (*Conditions*). Ask again only a
-missing line of an answerable question in the direction zone. A missing line in the how zone is
-not a miss: never ask it again in this round. The question stays undecided and shows again in the
-next round that is not contested, after the direction part. Never pick a recommendation for the
-user, except the preselected Yes of a settled Q1. The grill ends only when every direction
-question has one answer, and the user pastes a clean answer block (*Read the paste back*) or says
-plainly that the grill is done. In a contested round, only plain words end it. A how question
-with no answer at the end is not decided.
-
-The Copy button of the page answers every click: "copied" when the clipboard took the text, else
-"selected, press ⌘C" (`grill.js` does this).
+A zone name says what the zone does, not whether answering is a duty. Never take a recommendation
+for the user's answer, except the preselected Yes of a settled Q1. *Read the paste back* says which
+missing line to ask again, and when the grill ends.
 
 ### More than one pick
 
@@ -370,19 +357,10 @@ the restatement, one line each, and each dropped change is named as dropped.
 
 ### Never
 
-Beside the rules above (a how question always carries its condition, every round opens with the
-direction part, a way is never removed for being decided):
-- Never ask a how question before the direction part, or in a contested round.
-- Never oppose a proposal without a looked-up fact, except in my proposals with the `guess` mark.
-  Never recommend "as written" without a
-  looked-up reason.
 - Never write "no cost" or "nothing to delete" without a looked-up fact.
-- Never take a recommendation for the user's answer, except the preselected Yes of a settled Q1.
-  Never guess a grill to its end.
 - Never add scope. Another way is a question, not a change.
 - Never start the work. A grill ends with the brief (*The end*). The one exception: a review of a
   document ends with the changes the user chose written into the file (review.md › *The end*).
-- Never run a review unless the user asks for it with `--review`.
 
 ## The page — the default medium
 

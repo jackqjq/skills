@@ -1,7 +1,8 @@
 # rethink — the page
 
 What a grill page must show and what it must never do. The behaviour is code: inline `grill.js`
-(next to this file) verbatim in a `<script>` at the end of the page.
+(next to this file) verbatim in a `<script>` at the end of the page. Its header comment is the
+contract of the behaviour. Add no other behaviour: fix `grill.js` instead.
 
 ## Make the page
 
@@ -172,12 +173,9 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   `section.q`. `grill.js` picks its recommendation on load, unless the user already left an answer
   for it. It starts folded (*Collapse*) and keeps its table. A Q1 that is not settled has no
   `data-settled`.
-- **My proposals** sit in the direction zone after Q1 and the re-asked decided questions, under the
-  my proposals heading and line. Each one is a `section.q` like every other question. A proposal
-  with no looked-up fact carries the guess mark as a pill after its title. With no proposal, the
-  part is absent, and the since line (in round 1, the header line) says so.
-- **A re-asked decided question** sits in the direction zone after Q1 and before my proposals. It
-  has the hang line `Re-ask <what>: <words>` and shows the old answer.
+- **My proposals** (SKILL.md › *My proposals*) sit under the my proposals heading and line. Each one
+  is a `section.q`. The guess mark is a pill after the title. With no proposal, the part is absent.
+- **A re-asked decided question** has the hang line `Re-ask <what>: <words>`.
 - **A question**, visible part, from top to bottom:
   1. The head: `<div class="qh">` as the first child of the `section.q`, with `Q<n>`, a title in
      plain words about the subject, the tag pill and the condition label. A title never starts
@@ -225,18 +223,11 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   `.ln` line is one `<div>` line, never a `<p>`: the parser closes a `<p>` at a `<details>` start tag. More goes to the `Details` fold. The recommendation comes first, with its
   pill, never preselected. When the recommendation leaves the proposal, the option panel of the proposal is marked
   as the user's own words. A `details.term` goes in a `.ln` line, never inside the `<label>`.
-- **The reasons** (SKILL.md › *Challenge first*):
-  - For. The first option panel has the reasoning `Recommended because`: an ordered list of at most 3
-    steps, one line each, visible, the strongest part of the option panel after its name. Each step is a
-    looked-up fact or what follows from it. The last step says why it beats the next best option,
-    named by its letter. Every other option panel has one `Why pick it` line: the best looked-up case for
-    it, from the side of someone who would pick it.
-  - Against. Every option panel has one `Against` line: the strongest looked-up case.
-  - Reply to the case against. One line right under it, in a plain style: the best answer, with a
-    looked-up fact or a decided thing. When no reply was found, the line says so and names what
-    was looked up, in a few words.
-  - A case against where nothing was found says what was looked up, and has no reply line.
-  - Q1, and a question with one option, has no what row and no reasons on its option panels.
+- **The reasons** (SKILL.md › *Challenge first*) go in the lines of the markup above: `.why` on the
+  first option panel, `.ln for` on every other one, then `.ln ag` and `.ln re` on each. Each
+  reasoning step is one visible line. A case against where nothing was found has no reply line. Q1,
+  and a question with one option, has no what row and no reasons on its option panels. Q1 has no
+  `Details` fold.
 - **A challenge question** hangs on its Q1 item by the hang line. It shows the fact and the weak
   point, and has the other ways as option panels. It has no opening case-against line. A challenge question
   on an item that is not the intention carries `data-if` on the question of its row's intention,
@@ -258,35 +249,14 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   proposal, no challenge question and no open `foundation` question, give it `data-compact`. The page CSS then shows its questions
   compact, and gives the how zone the solid frame as the main body
   (`.zone[data-compact] ~ .zone[data-zone="how"]`).
-- **Collapse.** The caret of each head is the only fold control. `grill.js` puts a `span.qcaret`
-  at the start of the head (`role="button"`, a tab stop, `aria-expanded`): `▾` open, `▸`
-  collapsed. A click on the caret, or Enter or Space on it, folds or unfolds the question. A click
-  on the title or anywhere else in the head does nothing. Every question
-  starts open. Only the user's click folds it: a pick never does, and a load never does. The one
-  exception is a question that carries `data-settled`: the page answers it for the user, and it has
-  nothing new to review since the last round. Today that is a settled Q1, and the rule holds for
-  every question in that state. It starts folded, and shows its head and its picked answer in the
-  `.qbar`. The user can open it and change the answer, and a link to it opens it. The fold is
-  presentation only: it is not a skip and not an approval. A
-  collapsed question shows its head and a `<div class="qbar">` with a `.qpick` line: its answer as
-  in the picked list. `grill.js` adds the display rules of the collapse, and the width and pointer
-  cursor of the caret. The page CSS styles `.qcaret`, `.qbar` and `.qpick`, and a hover and focus
-  state on the caret. The head has no hover state.
-- **Focus Mode.** `grill.js` adds a `<div class="focusbar">` with a `button.focus-toggle` before the
-  first zone. On, it shows one question at a time, with a `.focusnav` at its end: `button.back`,
-  the `.pos` line and `button.next`. A pick never moves on, because the user may pick more than
-  one option or fix a misclick. The user clicks Next. Next goes to the next question with no
-  answer. An option panel that needs words in the Other field carries `data-text`: its pick puts
-  the cursor in the Other field. Back goes to
-  the question before. A question whose condition does not hold is skipped. While the user
-  answers, Focus Mode hides the
-  tail (the folds, the picked list and the answer block). The last step shows the
-  tail once: with no question left, `grill.js` sets `data-done` on `<html>`. The heading and the line
-  of a zone show only on the first question of that
-  zone. Every answer stays when the user switches between Focus Mode and the standard view.
-  The page CSS styles `.focusbar` and `.focusnav`. The page may make `.focusbar` `sticky` or
-  `fixed`. Then `grill.js` scrolls each shown question to just below the bar, so the bar never
-  hides its head.
+- **Collapse.** Every question starts open, except one that carries `data-settled`: the page answers
+  it for the user, and it has nothing new to review. Today that is a settled Q1. `grill.js` adds
+  `.qcaret`, `.qbar` and `.qpick`, and the page CSS styles them. The caret has a hover and a focus
+  state. The head has no hover state.
+- **Focus Mode** shows one question at a time. An option panel that needs words in the Other field
+  carries `data-text`. `grill.js` adds `.focusbar` (`button.focus-toggle`) and `.focusnav`
+  (`button.back`, `.pos`, `button.next`), and the page CSS styles them. `.focusbar` may be `sticky`
+  or `fixed`.
 - **The choices are checkboxes.** Each choice has a `<label>` with an
   `<input type="checkbox" value="<letter>">`, so the user may pick more than one way. A question
   needs one pick. A second pick makes `grill.js` show the `multi` line under the question, and the
@@ -302,15 +272,10 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   (`data-pick="<letter>"`), as del/ins of the target's text. `no change` gets no panel. The
   choices are at most three, the recommendation first, with the comment question labels. At phone
   width the two panels stack, the comment on top.
-- **The changes note.** A way that conflicts with a decided thing keeps its option panel. The panel ends
-  with one `<p class="changes">` in the changes note format, apart from the reasons (a top rule or
-  a gap), in the amber notice colour, not the warn colour. Example: `Changes a decided rule:
-  pricing-rules rule 3 (one price per plan). Re-asked next round: R2 Q3 (the trial length)`. With
-  nothing to re-ask, drop the second sentence. The note states a consequence, never a reason
-  against (SKILL.md › *A decided rule stays a way*). The way gets its panel like every other way.
-  A way that conflicts with a decided `foundation` shows its cost and its changes note as text,
-  with no checkbox, plus the foundation line. Never write a line that drops a way for being
-  decided.
+- **The changes note** (SKILL.md › *A decided rule stays a way*) is one `<p class="changes">`, last
+  on the option panel, in the changes note format. It sits apart from the reasons (a top rule or a
+  gap), in the amber notice colour, not the warn colour. With nothing to re-ask, drop the second
+  sentence.
 - **A tag** (`foundation` or `try first`) sits after the title as a pill, by the *Terms* rule.
   `foundation` is amber. `try first` has a second colour that is not blue.
 - **A condition** is markup, not prose. A question that rests on another answer carries
@@ -318,9 +283,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   condition label text, for example `counts only if Q3 = A`. Point it at the nearest parent only. The parent carries the rest of the chain.
   Before each publish, read each body for a reference to another question. Give each one its
   `data-if`.
-- **A prerequisite question** (SKILL.md › *A prerequisite question*) sits before the question
-  whose recommendation it changes, with the lower number. It carries no `data-if`. Its line names
-  that question, and that question's reasoning names it.
+- **A prerequisite question** (SKILL.md › *A prerequisite question*) carries no `data-if`.
 - **A dimmed block.** `grill.js` sets `data-off` on a block while its condition is unmet. Its
   options stay clickable: a pick there is an early answer (SKILL.md › *Conditions*), with no
   toggle. A pending block is not dimmed. The label reads the `pending`, `met` or `unmet` string.
@@ -357,22 +320,13 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   `Q<n> · <the .name of the pick>`. The page CSS hides `#picked:empty`.
 - **The answer block** is a read-only
   `<pre id="answer" data-header="rethink <slug> round <n>" data-session="<session id>">` with a
-  `#copy` button. The header word is `rethink`, unless another skill sets another. The session id is
-  `<slug>-<YYYYMMDDHHMMSS>`, made once in round 1 of a grill session. Every later round of that
-  session copies it unchanged. A new session on the same request makes a new one. `grill.js`
-  saves the answers of the round in `localStorage` under the session id and the header after
-  each change, and restores them on load. A refresh or a reopen keeps them, and another session
-  or round never sees them. A page with no `data-session` saves nothing. Below it, one
-  `<p id="answer-status">`: `grill.js` writes what this paste does, with the `goesOn`, `readBack`,
-  `howNext` or `ends` string. An Other text gets `readBack`, also in a contested round, because
-  the next round reads it back first. Else, in a contested round, a paste with no open question
-  gets `howNext`, never `ends`. A pick of another direction gets `howNext`. A plain letter that
-  is not the recommendation still gets `ends` (SKILL.md › *Read the paste back*). Give each option
-  option panel of another direction (SKILL.md › *The direction part*) `data-turn`, so `grill.js` can
-  tell. Give it also to each option of a prerequisite question that changes the recommendation of
-  a later question (SKILL.md › *A prerequisite question*): its pick gets `howNext` too. The block and its status line are the last things on the page. `grill.js` gives the
-  button a `data-state` of `copied` or `selected` for 1.5 s
-  after each click. The page CSS styles `button#copy[data-state]`.
+  `#copy` button, then one empty `<p id="answer-status">`. They are the last things on the page, never
+  `sticky` or `fixed`. The header word is `rethink`, unless another skill sets another. The session
+  id is `<slug>-<YYYYMMDDHHMMSS>`, made once in round 1 of a grill session. Every later round of that
+  session copies it unchanged. A new session on the same request makes a new one. Give `data-turn` to
+  each option panel of another direction (SKILL.md › *The direction part*), and to each option of a
+  prerequisite question that changes the recommendation of a later question. The page CSS styles
+  `button#copy[data-state]` (`copied` or `selected`).
 - **Language.** The page text uses the page language (SKILL.md › *The page*). Option values and the
   answer block stay English, because they are read back.
 - **The final page** shows the outcome and the brief (SKILL.md › *The end*). It has no questions
@@ -389,28 +343,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
 
 ## It must never
 
-- Never publish a question with no "Now" drawing, or with a drawing of prose alone. Check each
-  `section.q` before each publish.
-- Never list the options a third time: no option table, and no paragraph that repeats an option panel.
-- Never publish a panel of prose alone.
-- Never put the "Now" panel in the same line as an option panel.
-- Never put an against line or a fact in the Q1 table, and give Q1 no `Details` fold.
-- Never publish round 2 or later with no since line, or with a changed item that has no change
-  mark.
-- Never write a case that failed as `Against:` on the page, or show the research tags and results.
-- Never publish an option panel without its for, its against, and the reply to the case against,
-  except a case against where nothing was found. Never invent a reply.
-- Never write a bare reference such as "rule 7" or "2.2" (SKILL.md › *Numbers*).
 - Never show a decorative visual. A picture that removes no text is decorative.
-- Never preselect an option, or take a recommendation for an answer. The one exception is a
-  settled Q1: `data-settled` lets `grill.js` pick its Yes on load and start it folded, and the user
-  can open it and change it.
-- Never hide a dimmed block, disable its options, or dim or lock its Other field.
-- Never start a how question folded, and never group how questions in a block of defaults.
-- Never put a question outside the two zones, or a how question in the direction zone.
-- Never write a how question in a contested round.
-- Never make the answer block `sticky` or `fixed`.
 - Never write answers into the published HTML. The user pastes the block into chat.
-- Never restyle behaviour in script, or add behaviour outside `grill.js`. Fix `grill.js` instead.
 - Never put a label in a generated image. Captions go in the HTML.
 - Never use a paid image API. No image tool, or a failed image → draw a diagram, and say so in chat.

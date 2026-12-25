@@ -5,8 +5,6 @@
 A fresh reviewer reviews the target. A fresh agent writes a defense. Each comment and its
 defense become one question of a grill round. The user decides each comment on the page.
 
-A review runs only when the user asks for it with `--review`. A grill never runs a review by itself.
-
 ## The target
 
 - **A doc path** reviews that file. The grill ends with the chosen changes written into the file
@@ -45,13 +43,9 @@ Put the model flag after the command name. With no model, the CLI uses its own d
 name goes to the CLI as given. The skill does not list models. `<dir>` is the folder of the target.
 For text or a round, it is the current folder.
 
-**The detection.** Run `command -v <cli>` for each row. A CLI that is on the PATH is available.
-
-- A name that matches no row and has no `<cli>:` part → stop with one line. Say that the name
-  matches no known CLI. List the available CLIs.
-- The chosen CLI is missing → stop with one line. Say what is missing. List the available CLIs, and
-  say that `--reviewer <cli>` picks one of them.
-- No CLI is available → stop with one line. Say that no known reviewer is installed.
+**The detection.** Run `command -v <cli>` for each row. A CLI that is on the PATH is available. With
+no usable CLI (a name that matches no known CLI, a chosen CLI that is missing, or none installed),
+stop with one line: say why, and list the available CLIs.
 
 Never use the host's own model as the reviewer without the user's word.
 
