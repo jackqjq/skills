@@ -13,7 +13,7 @@
  *                                                                     or changes a later recommendation,
  *                                                                     data-text when it needs words in Other)
  *       <label><input type="checkbox" value="A"><span class="name">A · …</span></label>
- *       <p class="ln">…</p>                                           (a click on the panel picks A)
+ *       <div class="ln">…</div>                                       (a click on the panel picks A)
  *     </div>
  *     <textarea class="other"></textarea>
  *   </section>
@@ -21,7 +21,7 @@
  *   <div class="zone" data-zone="direction"><h2>Direction <span class="left"></span></h2> …sections… </div>
  *   <div class="zone" data-zone="how"><h2>How <span class="left"></span></h2> …sections…
  *   </div>
- *     (data-compact on the direction zone when it holds only Q1 and Q2: CSS only)
+ *     (data-compact on the direction zone when it holds only Q1: CSS only)
  *     (data-contested on the direction zone when the round writes no how question)
  *   <span class="val" data-from="3">…a restatement value…</span>   (one per value, its question,
  *                                                                    also inside a closed details.fold)
@@ -329,7 +329,7 @@
       if ((k.indexOf(mine) === 0 && roundOf(k) < myRound) || Date.now() - t > KEEP_MS) localStorage.removeItem(k);
     }
   }
-  // A settled Q1 or Q2 gets its recommendation picked, unless the user already left an entry.
+  // A settled question gets its recommendation picked, unless the user already left an entry.
   function restore() {
     var data;
     if (storeKey) {

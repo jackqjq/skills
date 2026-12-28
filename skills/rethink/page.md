@@ -179,8 +179,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
 - **A question**, visible part, from top to bottom:
   1. The head: `<div class="qh">` as the first child of the `section.q`, with `Q<n>`, a title in
      plain words about the subject, the tag pill and the condition label. A title never starts
-     with a reference number. A click on the caret of the head folds or unfolds the question. A collapsed
-     question shows only its head and the `.qbar` that `grill.js` adds after it.
+     with a reference number.
   2. The hang line, when the question hangs on something, in the hang line format. Example:
      `Challenge goal 1.2: <words>`, or `Challenge assumption (intention 2): <words>`.
   3. One "Now" drawing: the state today, copied from the source, with at most one caption line.
