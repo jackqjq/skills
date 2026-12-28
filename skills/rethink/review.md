@@ -45,7 +45,8 @@ For text or a round, it is the current folder.
 
 **The detection.** Run `command -v <cli>` for each row. A CLI that is on the PATH is available. With
 no usable CLI (a name that matches no known CLI, a chosen CLI that is missing, or none installed),
-stop with one line: say why, and list the available CLIs.
+stop with one line: say why, list the available CLIs, and say that `--reviewer <cli>` picks one of
+them.
 
 Never use the host's own model as the reviewer without the user's word.
 
