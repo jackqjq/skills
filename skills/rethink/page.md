@@ -26,10 +26,10 @@ contract of the behaviour. Add no other behaviour: fix `grill.js` instead.
 
 ## The strings block
 
-`grill.js` writes 25 interface strings. Put this block in the page, before the `grill.js` script, in
+`grill.js` writes 26 interface strings. Put this block in the page, before the `grill.js` script, in
 the page language. A missing key falls back to the English default in `grill.js`. `{n}` is a
 question number or a count, `{p}` is a picked letter or a list of them, `{k}` is a count of
-picks, `{q}` is a list of question numbers, and `{i}` is the place of a question in Focus Mode.
+picks or of ticked items, `{q}` is a list of question numbers, and `{i}` is the place of a question in Focus Mode.
 
 ```html
 <script type="application/json" id="grill-strings">
@@ -58,7 +58,8 @@ picks, `{q}` is a list of question numbers, and `{i}` is the place of a question
   "back": "← Back",
   "next": "Next →",
   "position": "Question {i} of {n}",
-  "focusDone": "All answered ✓ Copy the answer block below."
+  "focusDone": "All answered ✓ Copy the answer block below.",
+  "done": "{k} / {n} done"
 }
 </script>
 ```
@@ -102,6 +103,10 @@ The page writes the other labels in the page language too. Their English default
 | the picked list heading | `Your picks` |
 | the not-recommended heading (final page) | `You picked these over the recommendation` |
 | the copy buttons | `Copy` |
+| the next-step heading (final page) | `Next steps`, for one item `Next step` |
+| the step heading | `Step <n>` |
+| the parallel label | `can run in parallel` |
+| the wait line | `waits for <what>` |
 | the comparison table columns | `Cost`, `Risk`, `Reversible`, `What it blocks` |
 | the comment question panels | `Review`, `Defense` |
 | the defense verdicts | `confirmed`, `partly`, `rebutted` |
@@ -335,10 +340,45 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   `<button data-copy="brief">` beside it. `grill.js` copies the text and sets the button's
   `data-state` like `#copy`. The page CSS styles `button[data-copy][data-state]`. A skill that
   sends the result elsewhere may drop the brief block.
-- **The next-step block**, an option for another skill. Such a skill may put on the final page the commands that the
-  user runs next, in a read-only `<pre id="next">`, one command per line, with a
-  `<button data-copy="next">` beside it. `grill.js` copies it like the brief. No command → no
-  next-step block.
+- **The next-step block**, an option for another skill. Such a skill may put on the final page what
+  the user does next, in the element with the id `next`. An item is one command, or one act of the
+  user in plain words. A command sits alone in a `<code>`, with its own `<button data-copy>`
+  beside it: the empty `data-copy` copies that `<code>`. An act has no button. No button copies the
+  whole list.
+  - **Two or more items** → a checklist of numbered steps:
+
+    ```html
+    <div id="next" data-session="<session id>">
+      <h2>Next steps <span class="count"></span></h2>
+      <div class="step">
+        <h3>Step 1 <span class="par">can run in parallel</span></h3>
+        <ul>
+          <li><label><input type="checkbox"> <code><command></code></label>
+            <button data-copy>Copy</button> <span class="note"><a short note></span></li>
+          <li><label><input type="checkbox"> <an act of the user></label>
+            <span class="note"><a short note></span></li>
+        </ul>
+      </div>
+      <div class="step">
+        <h3>Step 2</h3>
+        <p class="wait">waits for the design picked in step 1</p>
+        <ul>…</ul>
+      </div>
+    </div>
+    ```
+
+    The order of the step boxes is the sequence. The items in one box can be done in parallel. Only
+    a box with two or more items has the parallel label. A box that waits names what it waits for in
+    its wait line. The session id is the one of the answer blocks of this grill. A republished final
+    page copies it unchanged, because the ticks are saved under it.
+  - `grill.js` fills `.count`, keeps the ticks, and sets `data-done` on the `li` of a ticked item.
+    The page CSS dims its label and its note, and strikes them through. It never dims the copy
+    button. The words of a label are the key of its tick, so put a detail that may change in the note.
+  - **One item** → one line, with no checkbox, no step box and no parallel label:
+    `<p id="next"><b>Next step</b> <code><command></code> <button data-copy>Copy</button></p>`.
+  - **No item** → no next-step block.
+  - **In Markdown**, each step is a heading with its parallel label and its wait line, and each item
+    is a `- [ ]` line with its note. One item is one plain line.
 
 ## It must never
 

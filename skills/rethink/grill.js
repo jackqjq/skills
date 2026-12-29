@@ -35,7 +35,13 @@
  *   <button id="copy">Copy</button>
  *   </div>
  *   <pre id="brief">…</pre> <button data-copy="brief">Copy</button>   (final page only)
- *   <pre id="next">…</pre> <button data-copy="next">Copy</button>     (final page, an option for another skill)
+ *   <div id="next" data-session="<slug>-<YYYYMMDDHHMMSS>">           (final page, an option for another skill)
+ *     <h2>Next steps <span class="count"></span></h2>
+ *     <div class="step"> …heading… <ul>
+ *       <li><label><input type="checkbox"> <code>…command…</code></label>
+ *         <button data-copy>Copy</button> <span class="note">…</span></li>
+ *     </ul></div>
+ *   </div>
  *   a JSON script block with id="grill-strings": {"met": "…", …}   (optional, see page.md)
  *
  * A question needs one pick. More than one pick is a doubt between ways: the next round compares
@@ -49,7 +55,8 @@
  * clickable, and a pick there is an early answer · on #copy after
  * each click, for 1.5 s: data-state="copied" with the "copied" string, or data-state="selected"
  * with the "selected" string when the clipboard failed and the answer text stays selected · the
- * same on each button[data-copy], which copies the element with the id it names · data-left="<n>"
+ * same on each button[data-copy], which copies the element with the id it names, or with an empty
+ * data-copy the <code> of its own parent element · data-left="<n>"
  * on each zone, and its .left text: how many of its answerable questions have no answer yet (a
  * question whose condition is not met is not answerable) · data-open on each .val whose question
  * has no line in the answer block, and the "openMark" string in its .mark child (empty once
@@ -96,7 +103,15 @@
  * load. Loading drops the earlier rounds of the same session and any key older than 30 days. A page
  * whose #answer has no data-session saves nothing.
  *
- * The 25 interface strings come from the #grill-strings block. A missing or broken block, or a
+ * The next-step checklist: each li of #next that has a checkbox is one item. A ticked item gets
+ * data-done, and .count reads the "done" string. The ticks are saved in localStorage after each
+ * change, under the key "grill:<data-session>:next" of #next, and restored on load, with the same
+ * 30-day cleanup. A tick is keyed by the text that the item's label has on load, so a republished
+ * page keeps the ticks of the unchanged items, and a script that changes a command later does not
+ * change its key. A second item with the same text gets its own key. A #next with no data-session
+ * saves nothing.
+ *
+ * The 26 interface strings come from the #grill-strings block. A missing or broken block, or a
  * missing key, falls back to the English default in STRINGS.
  */
 (function () {
@@ -126,7 +141,8 @@
     back: "← Back",
     next: "Next →",
     position: "Question {i} of {n}",
-    focusDone: "All answered ✓ Copy the answer block below."
+    focusDone: "All answered ✓ Copy the answer block below.",
+    done: "{k} / {n} done"
   };
   (function () {
     var el = document.getElementById("grill-strings");
@@ -323,7 +339,7 @@
     var mine = "grill:" + session + ":", myRound = roundOf(storeKey);
     for (var i = localStorage.length - 1; i >= 0; i--) {
       var k = localStorage.key(i);
-      if (!k || k.indexOf("grill:") !== 0 || k === storeKey) continue;
+      if (!k || k.indexOf("grill:") !== 0 || k === storeKey || k === nextKey) continue;
       var t = 0;
       try { t = JSON.parse(localStorage.getItem(k)).t || 0; } catch (e) { /* drop it */ }
       if ((k.indexOf(mine) === 0 && roundOf(k) < myRound) || Date.now() - t > KEEP_MS) localStorage.removeItem(k);
@@ -354,6 +370,52 @@
         if (typeof d.f[k] === "string") i.value = d.f[k];
       });
     });
+  }
+
+  var nextEl = document.getElementById("next");
+  var nextKey = nextEl && nextEl.dataset.session ? "grill:" + nextEl.dataset.session + ":next" : "";
+  var items = [];
+  function setupItems() {
+    if (!nextEl) return;
+    var seen = {};
+    nextEl.querySelectorAll("li").forEach(function (li) {
+      var box = li.querySelector('input[type="checkbox"]');
+      if (!box) return;
+      var text = clean((box.closest("label") || li).textContent);
+      var id = "item " + text;
+      seen[id] = (seen[id] || 0) + 1;
+      items.push({ li: li, box: box, key: seen[id] > 1 ? text + " #" + seen[id] : text });
+      box.addEventListener("change", function () { paintItems(); saveItems(); });
+    });
+    restoreItems();
+    paintItems();
+  }
+  function doneItems() {
+    return items.filter(function (i) { return i.box.checked; });
+  }
+  function paintItems() {
+    items.forEach(function (i) {
+      if (i.box.checked) i.li.dataset.done = ""; else delete i.li.dataset.done;
+    });
+    var count = nextEl.querySelector(".count");
+    if (count && items.length) count.textContent = t("done", { k: doneItems().length, n: items.length });
+  }
+  function saveItems() {
+    if (!nextKey) return;
+    var keys = doneItems().map(function (i) { return i.key; });
+    try {
+      if (keys.length) localStorage.setItem(nextKey, JSON.stringify({ t: Date.now(), done: keys }));
+      else localStorage.removeItem(nextKey);
+    } catch (e) { /* no storage */ }
+  }
+  function restoreItems() {
+    if (!nextKey) return;
+    try {
+      prune();
+      var saved = (JSON.parse(localStorage.getItem(nextKey) || "{}") || {}).done;
+      if (!Array.isArray(saved)) saved = [];
+      items.forEach(function (i) { i.box.checked = saved.indexOf(i.key) >= 0; });
+    } catch (e) { /* no storage */ }
   }
 
   // Each zone counts its open questions: met, with no pick and no Other text.
@@ -678,7 +740,8 @@
   });
 
   // A copy button copies the text of one element: #copy copies #answer, and a
-  // button[data-copy="<id>"] copies the element with that id (the brief, the next step).
+  // button[data-copy="<id>"] copies the element with that id (the brief). An empty data-copy
+  // copies the <code> beside the button (a command of the next step).
   // Every click shows a result: "copied" when the clipboard took the text, else "selected".
   function wire(btn, out) {
     var label = btn.textContent;
@@ -712,10 +775,11 @@
   var copy = document.getElementById("copy");
   if (copy && answerEl) wire(copy, answerEl);
   document.querySelectorAll("button[data-copy]").forEach(function (btn) {
-    var out = document.getElementById(btn.dataset.copy);
+    var out = btn.dataset.copy ? document.getElementById(btn.dataset.copy) : btn.parentNode.querySelector("code");
     if (out) wire(btn, out);
   });
 
+  setupItems();
   setupReading();
   restore();
   paint();
