@@ -62,7 +62,7 @@
  * has no line in the answer block, and the "openMark" string in its .mark child (empty once
  * answered) · the #picked list: one <li> per question that has a line in the answer block, in
  * question order, "Q<n> · <the .name text of each pick, joined by ' / '>" (no .name: the label
- * text), or "Q<n> · Other: <text>" · the #answer-status text: "goesOn" while a question is open, else "compares" when a
+ * text) with ": <Other text>" after it, or "Q<n> · Other: <text>" with no pick · the #answer-status text: "goesOn" while a question is open, else "compares" when a
  * question has more than one pick, else "readBack" when an answer has an Other text, else
  * "howNext" when the direction zone has data-contested or a pick that is not the recommendation
  * has data-turn, else "ends". A plain letter that is not the recommendation still ends the grill.
@@ -70,7 +70,7 @@
  * The reading: one td.fixcell per row of #reading, with an input.fix (the "fixRow" placeholder) in
  * each tr[data-row]. While Q1 has B among its picks, #reading moves under the last option panel of
  * Q1, opens, and gets data-fixing. Else it goes back to its place in the tail. While Q1 = B, its
- * answer line joins the Other text and each filled correction: "1 no: <text> · row <n>: <fix>".
+ * answer line joins the Other text and each filled correction: "1 b: <text> · row <n>: <fix>".
  *
  * Collapse: the head (the first child) of each section gets data-qhead and a leading span.qcaret
  * ("▾" open, "▸" collapsed) with role="button", a tab stop and aria-expanded. A click on the
@@ -204,7 +204,7 @@
     if (ps === "unmet") return ["unmet", t("notApplicable", { n: m[1] })];
     if (ps === "pending") return ["pending", ""];
     var p = picks(parent);
-    if (other(parent) || p.length !== 1) return ["pending", ""];
+    if (p.length !== 1) return ["pending", ""];
     var hit = m[3].toUpperCase().split(",").indexOf(p[0].toUpperCase()) >= 0;
     if (m[2] === "!=") hit = !hit;
     return hit ? ["met", ""] : ["unmet", t("picked", { n: m[1], p: p[0] })];
@@ -455,8 +455,8 @@
       var p = picks(s);
       if (isOpen(s)) left++;
       else if (answered(s)) {
+        if (p.length > 1) multi.push("Q" + s.dataset.q);
         if (other(s) || (s === q1 && fixing())) text = true;
-        else if (p.length > 1) multi.push("Q" + s.dataset.q);
         else if (p[0] !== s.dataset.rec && s.querySelector('.opt[data-turn][data-pick="' + p[0] + '"]')) turn = true;
       }
     });
@@ -465,18 +465,18 @@
       : text ? t("readBack") : contested || turn ? t("howNext") : t("ends");
   }
 
-  // The answer block: one line per answered question, an early answer too. An Other text wins over
-  // a pick. More than one pick writes the letters only.
+  // The answer block: one line per answered question, an early answer too. An Other text comments
+  // on the pick: "<n> <pick>: <text>". With no pick it is "<n> no: <text>".
   function answer() {
     var out = document.getElementById("answer");
     if (!out) return;
     var lines = [out.dataset.header || ""];
     qs.forEach(function (s) {
       var n = s.dataset.q, o = other(s), p = picks(s);
-      if (o) lines.push(n + " no: " + o.replace(/\s*\n\s*/g, " "));
-      else if (p.length)
-        lines.push(n + " " + (p.length === 1 && p[0] === s.dataset.rec ? "yes"
-          : p.map(function (x) { return x.toLowerCase(); }).join(",")));
+      if (!o && !p.length) return;
+      var pick = !p.length ? "no" : p.length === 1 && p[0] === s.dataset.rec ? "yes"
+        : p.map(function (x) { return x.toLowerCase(); }).join(",");
+      lines.push(n + " " + pick + (o ? ": " + o.replace(/\s*\n\s*/g, " ") : ""));
     });
     out.textContent = lines.join("\n");
   }
@@ -501,9 +501,9 @@
   }
   function pickText(s) {
     var o = other(s), p = picks(s);
-    if (o) return "Other: " + clean(o);
-    if (p.length) return p.map(function (x) { return nameOf(s, x); }).join(" / ");
-    return "";
+    var names = p.map(function (x) { return nameOf(s, x); }).join(" / ");
+    if (!o) return names;
+    return (names || "Other") + ": " + clean(o);
   }
   function pickedList() {
     var ul = document.getElementById("picked");

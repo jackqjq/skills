@@ -108,7 +108,7 @@ The reading shows no unsaid assumption and no intent sentence. Q1 holds the inte
 leaves the reading folded at the end of the page: the user may read it and you may cite it, but
 nothing asks the user to confirm each row. Q1 = B opens the reading under Q1 at once, with one
 correction field per row. This is the page only: no agent call and no extra round. The corrections
-go into the one answer line `1 no: …`, each with its row number. Align on meaning, not on wording.
+go into the one answer line `1 b: …`, each with its row number. Align on meaning, not on wording.
 The row-by-row review is the fallback when the alignment fails. Reduce the confirmations, not the
 coverage.
 
@@ -234,7 +234,7 @@ agent writes the challenge and all the reasons: add no subagent for them.
   `R1 Q10 (<its subject>)`, `<document> rule 17 (<the rule>)`. Never write a bare number such as
   "rule 7" or "2.2", also not in a title, a hang line, a changes note or the restatement.
 - The numbers start again in each round. A reference holds only in the answer of its round.
-- When you read the answer back, replace each reference ("Q1 3.3", "Q1 no: row 1") with the words of
+- When you read the answer back, replace each reference ("Q1 3.3", "Q1 b: row 1") with the words of
   that row or item.
 
 ### Two zones
@@ -275,7 +275,7 @@ compared:
 A question that rests on another answer carries a condition (page.md). The condition has one of
 three states:
 - **met**: the parent has one pick that the condition names. The question is answerable.
-- **pending**: the parent has no answer yet, an Other text, more than one pick, or a pending
+- **pending**: the parent has no pick yet, more than one pick, or a pending
   condition itself. The question stays usable. Its answer holds once the parent's answer meets the
   condition.
 - **unmet**: the parent's pick misses the condition, or the parent's own condition is not met. Its
@@ -374,15 +374,18 @@ inlines.
   rethink <slug> round <n>
   1 yes
   2 c
-  3 no: <Other text>
+  3 a: <Other text>
   4 a,c
+  5 no: <Other text>
   ```
 
   `yes` takes the recommendation. A letter takes another choice. Letters with commas are more than
   one pick (*More than one pick*), with no `yes` even when the recommendation is one of them.
-  `no: <text>` is the user's Other text, and it wins over a pick. An unanswered question with an
-  empty Other gets no line. Q1 = B with corrections of the reading writes one line
-  `1 no: <Other text> · row <n>: <correction> · row <m>: <correction>`. With no correction and no
+  `<pick>: <text>` (`yes: <text>`, `a: <text>`, `a,c: <text>`) is the user's pick with their Other
+  text as a comment on it. The pick holds, and the comment amends it. A comment that goes against
+  its pick makes the question open again. `no: <text>` is an Other text with no pick. An unanswered
+  question with an empty Other gets no line. Q1 = B with corrections of the reading writes one line
+  `1 b: <Other text> · row <n>: <correction> · row <m>: <correction>`. With no correction and no
   Other text, it writes `1 b`.
 - **Read the paste back.** First work out each condition of the round from the paste, the way
   `grill.js` does (*Conditions*): a question whose condition does not hold (its parent's pick
@@ -403,13 +406,13 @@ inlines.
     has more than one pick, and the user ends it. In a round that is not contested, a clean paste
     ends it. In any round, plain words that the grill is done end it. Each how question with no
     line is then not decided, and the brief names it under `Left open`.
-  - A clean paste has only `yes` lines and plain letter lines: no `no:` text, no chat remark with
+  - A clean paste has only `yes` lines and plain letter lines: no Other text, no chat remark with
     it, and no picked option that is another direction or that changes the recommendation of a
     later question (`data-turn`, page.md). A letter that is not
     the recommendation needs no read-back round, because a letter cannot be misread. Look up the
     facts once more. A new fact against a pick makes it a challenge question of a next round.
     Else the final page lists each such pick (page.md).
-  - A paste that is not clean goes on. A `no:` text or a chat remark gets a next round, and the reading of that round has a row for
+  - A paste that is not clean goes on. An Other text or a chat remark gets a next round, and the reading of that round has a row for
     it.
     A picked other direction gets the next round with its how. A picked option that changes the
     recommendation of a later question gets the next round with that question asked again
