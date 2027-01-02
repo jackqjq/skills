@@ -204,7 +204,7 @@ A decision not to build can be as valuable as a well-defined implementation plan
 
 The agent investigates relevant facts before asking questions. Then every round climbs the same ladder:
 
-1. **The intentions.** One table with one row per intention. Its columns are the intention, its goals and its non-goals, and each item is marked as said by the user or inferred by the agent. A goal is an outcome the user can see, never a how. Every row and every item has a number, so the user can point at it. The table holds only the direction: the user answers Yes or No, and never has to settle a case against an item here.
+1. **The intentions.** One table with one row per intention. Its columns are the intention, its goals and its non-goals, and each item is marked as said by the user or inferred by the agent. A goal is an outcome the user can see, never a how. Every row and every item has a number, so the user can point at it. The table holds only the direction: the user answers Yes or No, and never has to settle a case against an item here. The one exception is a review comment on an item: the table then shows it below, with both sides, and says how to take the reviewer's side (*Review Mode*).
 
     The agent still writes its full reading in every round: one row per sentence of the request in round 1, and one row per new answer later, "you said X → I read it as Y". With Yes, the reading stays folded at the end of the page. With No, it opens under the intentions at once, with one correction field per row. No extra round is needed.
     
@@ -283,7 +283,7 @@ A multi-pick is not a decision. The next round puts that question at the top as 
 
 ### The Plan Block
 
-The page opens with one sentence that holds the core idea and the outcome, and one drawing of the whole proposal: a wireframe, a flow or a timeline. Each part of the drawing links to the question that decides it, and shows whether it is decided or open.
+The page opens with the plan block (after a review, the review summary comes above it). It is one sentence that holds the core idea and the outcome, and one drawing of the whole proposal: a wireframe, a flow or a timeline. Each part of the drawing links to the question that decides it, and shows whether it is decided or open.
 
 ### No Defaults
 
@@ -303,11 +303,15 @@ Such an answer is an early answer. It is not a vote for its condition. It carrie
 
 A second opinion from a fresh reviewer: an agent CLI that runs in its own session, with no chat context and read-only tools, and judges on its own. By default it is the same vendor as the host: `claude -p` in Claude Code, `codex exec` in Codex. `--reviewer <cli>[:<model>]` picks another CLI or model, for example `--reviewer codex` for a reviewer of another vendor. `--model` is an alias. The skill detects the installed CLIs from a small table, so a new CLI needs one new row. A same-vendor reviewer shares more of the host's bias. A reviewer of another vendor shares less. When the chosen CLI is missing, the skill stops and lists the CLIs it found.
 
-A fresh agent then writes a defense: for each comment, it confirms it, partly confirms it with its own fix, or rebuts it with reasons.
+A fresh agent then writes a defense: for each comment, and for each pick that is not the recommendation, it confirms it, partly confirms it with its own fix, or rebuts it with reasons.
 
-There is no separate result page. Each comment and its defense become one question of a grill round, side by side, with at most three choices: the reviewer's change, the defense's fix, or no change. The recommendation follows the defense. With an open grill, the questions go into its next round. With none, a new grill starts.
+The reviewer judges the large things first: each intention and goal, then the recommendation of each question, then the other options. For a round, it also says which option it would pick for each question.
 
-With no target, the mode reviews the newest round of the open grill. A review of a document ends with the chosen changes written into the file. A review of text ends with the changed text. A grill never runs a review by itself.
+There is no separate result page and no separate review section. The discussion sits in the question that it touches: what the reviewer recommends (one line when the page recommends the same, else with what the defense thinks or what changed the recommendation), then each comment with its defense and a conclusion. The conclusion is settled, middle way, or "not settled, you decide". The agent applies the change that follows the defense, and the user decides with the normal answer to the question. A comment becomes its own question only when it opens a choice that no question holds. A small fact or wording fix gets one line in the details of its question. With an open grill, the discussion goes into its next round. With none, a new grill starts.
+
+A review summary sits at the top of the page: one sentence with the result, then at most four changes, old words to new words, each with a link to its question.
+
+With no target, the mode reviews the newest round of the open grill. A review of a document ends with the chosen changes written into the file. A review of text ends with the changed text. When the reviewer has no comment on a document or a text, the review ends with one line in chat, and nothing changes. A grill never runs a review by itself.
 
 ### Plain Text
 
@@ -363,7 +367,7 @@ When the conclusion is not to build, the brief says so.
 
 A paste with only plain picks ends the grill, even when a pick is not the recommendation. A letter cannot be misread, so a read-back round would only repeat it. The final page lists each pick that left the recommendation, with the case against it that the user already saw. Only an Other text, a chat remark or a pick of another direction makes another round.
 
-`rethink` writes no other file and starts no work. What happens next is the user's choice. The one exception is a review of a document: it ends with the changes the user chose written into the file, and the brief lists each comment with its outcome.
+`rethink` writes no other file and starts no work. What happens next is the user's choice. The one exception is a review of a document: it ends with the changes the user chose written into the file.
 
 ## Install
 

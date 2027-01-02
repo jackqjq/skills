@@ -77,6 +77,7 @@ The page writes the other labels in the page language too. Their English default
 | the foundation line | `Write reopen the foundation in Other` |
 | the header line | `This round asks <d> direction questions and <h> how questions.` |
 | the Q1 line | `This asks only whether the table says the direction you want. A case against an item is its own question below. The how comes in the How zone.` |
+| the Q1 line, when the Q1 block has a row | `This asks only whether the table says the direction you want. The review comments on it are above. Every other case against an item is its own question below. The how comes in the How zone.` |
 | the Q1 options | `A · Yes — the table says the direction I want`, `B · No — show me your reading row by row` |
 | the reading columns | `#`, `You said`, `I read it as` |
 | my proposals heading and line | `My proposals`, `What you may not have thought of: what to delete, what an expert does, how the plan fails.` |
@@ -108,9 +109,15 @@ The page writes the other labels in the page language too. Their English default
 | the parallel label | `can run in parallel` |
 | the wait line | `waits for <what>` |
 | the comparison table columns | `Cost`, `Risk`, `Reversible`, `What it blocks` |
-| the comment question panels | `Review`, `Defense` |
-| the defense verdicts | `confirmed`, `partly`, `rebutted` |
-| the comment question labels | `Change: as the reviewer says`, `Change: the defense's fix`, `No change` |
+| the review summary heading | `Review summary` |
+| the discussion block heading | `Review discussion` |
+| the pick, as the short line | `The reviewer picks <X> too` |
+| the pick, as two sides | `Reviewer recommends`, then `Defense's view` or `What changed it` |
+| the no-comment line of Q1 | `The reviewer has nothing against the intentions and the goals` |
+| the pointer line of Q1 | `The review of <kind> <id> is in Q<n>` |
+| the discussion row labels | `Review`, `Defense`, `Conclusion` |
+| the conclusion marks | `settled`, `middle way`, `not settled, you decide` |
+| the decide line, when the mark is `not settled, you decide` | `To take the reviewer's side, pick <X>`, or `To take the reviewer's side, write it in Other` |
 
 ## It must show
 
@@ -121,12 +128,14 @@ State each thing once, in its one home. Never repeat a fact in two homes.
 | the thing | its one home |
 |---|---|
 | the whole proposal at a glance | the plan block: one sentence and one drawing |
+| what the review changed in the whole round | the review summary |
 | what the round asks | the header line: the count of direction and how questions |
 | what changed since the last round | the since line (counts and where), and the change mark on each item, question, drawing panel and option panel |
 | the question | the ask line of its question |
 | the state today | the one "Now" drawing of its question |
 | what a way is (its result) | its panel in the what row |
 | why to pick a way or not (for, against, the reply to the case against) | its option panel |
+| what the reviewer and the defense said, and the conclusion | the discussion block of its question, or its `Details` fold for a small comment |
 | a decided rule that the way changes | the changes note, last on its option panel |
 | the recommendation and its reasoning | the first option panel: the pill and the `Recommended because` steps |
 | other evidence (fact tables, long diagrams, counts) | the `Details` fold of its question |
@@ -140,22 +149,32 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   comes one `<div class="tail">` with the checked fold, the restatement fold, the earlier-decisions
   fold, the reading fold, the picked list and the answer block, in this order.
 - **The title.** `R<n> · <slug> <short name>`, `Final · …` or `Stopped · …`. Only the prefix
-  changes between rounds. The header under it has the plan block, the header line, and from round 2
-  the since line. It has no other prose.
-- **The plan block** comes first, in `<div class="plan">`. One sentence holds the core idea and the
-  outcome, as if the user takes every recommendation. Wrap each value in it that comes from a
-  question in `<span class="val" data-from="<n>">` with a `.mark` child, as in the restatement, so
-  `grill.js` marks each open value. Then one drawing shows the whole proposal.
-  Its form follows the content: a UI wireframe, a flow or a timeline (*The lead drawing*). Each part
-  of the drawing carries the question that decides it and its state, `decided` or `open`, as a link
-  `<a href="#q<n>">`. The restatement stays in its fold.
+  changes between rounds. The header under it has the review summary of a reviewed round, the plan
+  block, the header line, and from round 2 the since line. It has no other prose.
+- **The review summary** (review.md) is right under the title, above the plan block, in
+  `<div class="review-sum">`. A round with no review has none. Under its heading, one sentence gives
+  the result: does the recommendation stand? It names each subject that is not settled, with a link to
+  its question. Then come at most 4 rows, a recommendation that the review changed first, then the
+  largest changes. Each row has the subject, the old words in `<del>` → the new words in `<ins>`, and
+  a link `<a href="#q<n>">`. With no change, there is no row. It gives no count of comments. When the
+  review ran on a draft that the user never saw, the old words are those of the draft. On the final
+  page, it covers every review of the grill: the new words are what the user decided, and it has no
+  links, because that page has no questions.
+- **The plan block** comes first, or right after the review summary, in `<div class="plan">`. One
+  sentence holds the core idea and the outcome, as if the user takes every recommendation. Wrap each
+  value in it that comes from a question in `<span class="val" data-from="<n>">` with a `.mark` child,
+  as in the restatement, so `grill.js` marks each open value. Then one drawing shows the whole
+  proposal. Its form follows the content: a UI wireframe, a flow or a timeline (*The lead drawing*).
+  Each part of the drawing carries the question that decides it and its state, `decided` or `open`, as
+  a link `<a href="#q<n>">`. The restatement stays in its fold.
 - **The change marks** (SKILL.md › *Show the change*). From round 2, the user sees the change at a
   glance, before any reading. A `new` or `changed` mark is a pill in the accent colour, and its
   item, question, drawing panel or option panel gets a left bar in the same colour. A changed text shows the old
   words in `<del>` before the new words in `<ins>`. A `deleted` Q1 item stays one round, struck
   through, with its reason. An unchanged Q1 item has no mark and is dimmed, but stays readable. An
-  `asked again` question is never dimmed, because it still needs an answer. Each since-line entry
-  links to its question: give each `section.q` an `id="q<n>"`.
+  `asked again` question is never dimmed, because it still needs an answer. The marks compare with the
+  last round that the user saw. A change that a review made in a draft before that gets no mark. Each
+  since-line entry links to its question: give each `section.q` an `id="q<n>"`.
 - **The direction part first** (SKILL.md › *The direction part*). Q1 is the intention table, the
   direction the user wants. Then come the re-asked decided questions, my proposals and the
   challenge questions.
@@ -191,10 +210,11 @@ State each thing once, in its one home. Never repeat a fact in two homes.
      Q1 leads with its table.
   4. The what row, under the label `What each option is`, when the question has more than one
      option. It replaces the lone "Now" drawing.
-  5. At most one situation line, then the ask line.
-  6. The why list, under the label `Why`: the option panels, in one vertical list.
-  7. The Other field.
-  8. One `<details class="more">` fold, label `Details`, closed. It holds every evidence table,
+  5. The discussion block, in a reviewed round. In Q1, it sits under the table, above the Q1 line.
+  6. At most one situation line, then the ask line.
+  7. The why list, under the label `Why`: the option panels, in one vertical list.
+  8. The Other field.
+  9. One `<details class="more">` fold, label `Details`, closed. It holds every evidence table,
      long diagram and extra fact. No fold when there is nothing to put in it.
 - **The what row.** One "Now" panel, then one `<div class="panel" data-pick="<letter>">` per
   option, titled `After · <letter>`. Each panel is a drawing with at most one caption line. An
@@ -231,7 +251,7 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   first option panel, `.ln for` on every other one, then `.ln ag` and `.ln re` on each. Each
   reasoning step is one visible line. A case against where nothing was found has no reply line. Q1,
   and a question with one option, has no what row and no reasons on its option panels. Q1 has no
-  `Details` fold.
+  `Details` fold, with one exception: what a review puts there (review.md › *The round*).
 - **A challenge question** hangs on its Q1 item by the hang line. It shows the fact and the weak
   point, and has the other ways as option panels. It has no opening case-against line. A challenge question
   on an item that is not the intention carries `data-if` on the question of its row's intention,
@@ -269,13 +289,43 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   one "After" panel per picked way, side by side, and a table of the picked ways with the
   comparison table columns. Each cell holds one looked-up fact. Its options are the picked ways, plus
   a combined way when the facts allow one.
-- **A comment question** (review.md › *The round*) is a `section.q` like every other question. Its
-  title is `C<n> · <where>`. Its drawing is two panels side by side: the review comment
-  (`Problem`, `Change`) and its defense (the verdict as a pill, `Why`, and `Fix` when it is
-  `partly`). Below them, one "After" panel per choice that changes the target
-  (`data-pick="<letter>"`), as del/ins of the target's text. `no change` gets no panel. The
-  choices are at most three, the recommendation first, with the comment question labels. At phone
-  width the two panels stack, the comment on top.
+- **The discussion block** (review.md › *The round*) shows the review in the question that it touches:
+
+  ```html
+  <div class="talk">
+    <div class="tt">Review discussion</div>
+    <div class="same">The reviewer picks A too</div>
+      or the two sides (review.md › *The pick*):
+    <div class="sides">
+      <div><b>Reviewer recommends</b> B · <the way>. <its reason></div>
+      <div><b>Defense's view</b> A · <the way>. <its reason></div>
+    </div>
+    <div class="end"><b>Conclusion</b> … <span class="verdict" data-verdict="middle">middle way</span></div>
+    <div class="talkrow">                                       (at most 3)
+      <div class="where">Goal 1.1</div>
+      <div class="sides">
+        <div><b>Review</b> …the problem. …the change that the reviewer wants…</div>
+        <div><b>Defense</b> …</div>
+      </div>
+      <div class="end"><b>Conclusion</b> … <span class="verdict" data-verdict="settled">settled</span></div>
+    </div>
+  </div>
+  ```
+
+  - The pick comes first. review.md › *The pick* says when it is the short line, and what the two sides
+    and the conclusion hold. Q1, and a question of a document or text review, has no pick.
+  - In Q1, each comment on an intention or a goal that another question holds is one
+    `<div class="to">` line with the pointer text and a link to that question. The no-comment line shows
+    only when the Q1 block has no row and no pointer.
+  - Each row names what it touches: the recommendation, `option B`, or an item with its kind and id. A
+    row that is not settled comes first. More than 3 rows → join the rows that touch the same thing,
+    and the joined row takes its least settled mark. The rows that are still left over go in the
+    `Details` fold, with both sides and the conclusion.
+  - A conclusion that is not settled ends with the decide line. It names the option that holds the
+    reviewer's side, else the Other field. In Q1 it is always the Other field.
+  - `data-verdict` is `settled`, `middle` or `open`, and the page CSS gives each one its own colour. At
+    phone width the two sides stack, the reviewer on top.
+  - The block carries no `data-pick`: a click in it picks nothing.
 - **The changes note** (SKILL.md › *A decided rule stays a way*) is one `<p class="changes">`, last
   on the option panel, in the changes note format. It sits apart from the reasons (a top rule or a
   gap), in the amber notice colour, not the warn colour. With nothing to re-ask, drop the second
@@ -333,10 +383,11 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   `button#copy[data-state]` (`copied` or `selected`).
 - **Language.** The page text uses the page language (SKILL.md › *The page*). Option values and the
   answer block stay English, because they are read back.
-- **The final page** shows the outcome and the brief (SKILL.md › *The end*). It has no questions
-  and no answer block. When the last paste picked a way that is not the recommendation, the page
-  lists each such pick above the brief, under the not-recommended heading: the question, the pick
-  and its `Against` line from that round. This list replaces a read-back round. Put the brief in a read-only `<pre id="brief">`, with a
+- **The final page** shows the outcome and the brief (SKILL.md › *The end*). It has no questions,
+  no answer block and no list of review comments. After a review, it keeps the review summary. When
+  the last paste picked a way that is not the recommendation, the page lists each such pick above the
+  brief, under the not-recommended heading: the question, the pick and its `Against` line from that
+  round. This list replaces a read-back round. Put the brief in a read-only `<pre id="brief">`, with a
   `<button data-copy="brief">` beside it. `grill.js` copies the text and sets the button's
   `data-state` like `#copy`. The page CSS styles `button[data-copy][data-state]`. A skill that
   sends the result elsewhere may drop the brief block.

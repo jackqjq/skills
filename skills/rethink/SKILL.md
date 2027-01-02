@@ -6,7 +6,7 @@ description: >-
   intent is shared. Use it on `/rethink`, or when the user asks to grill, pressure-test, vet or
   sanity-check a request, a plan or a proposal. It ends with one brief and starts no work. With
   `--review`, a fresh reviewer reviews a document, a text or the open round, a fresh agent
-  defends it, and each comment becomes a question of a grill round.
+  defends it, and the discussion goes into the questions of a grill round.
 ---
 
 # rethink — grill a request until the problem is clear
@@ -48,14 +48,15 @@ The direction part is a ladder of questions, in this order:
    small request has one row. Each item shows its change since the last round (*Show the
    change*). The user confirms or
    corrects the whole table with one answer: `A · Yes`, or `B · No` (*The reading*). An item that
-   belongs to no intention is mostly a
-   condition: it goes to `Conditions:`. Q1 never asks the user to settle a case against an item. A
-   case with a looked-up fact is its own challenge question. A case with no fact is not the user's
-   work: it goes in the checked fold at the end of the page (page.md).
+   belongs to no intention is mostly a condition: it goes to `Conditions:`. Q1 never asks the user to
+   settle a case against an item, except a review comment in its discussion block (review.md). A case
+   with a looked-up fact is its own challenge question. A case with no fact is not the user's work: it
+   goes in the checked fold at the end of the page (page.md).
 
-   From round 2, Q1 is settled when the last round answered every direction question and no Q1
-   item is new, changed or deleted. A settled Q1 is not asked again: its Yes is preselected, and it
-   starts folded, because it has nothing new to review (page.md › *A settled Q1*, *Collapse*).
+   From round 2, Q1 is settled when the last round answered every direction question, no Q1
+   item is new, changed or deleted, and no review comment has a row in its discussion block
+   (review.md). A settled Q1 is not asked again: its Yes is preselected, and it starts folded,
+   because it has nothing new to review (page.md › *A settled Q1*, *Collapse*).
 2. **The re-asked decided questions.** Only when a rule below asks one again (the re-ask on a
    changed intent, a contrary fact, *A decided rule stays a way*). Each one shows the old answer.
 3. **My proposals** (*My proposals*). At most 3 questions.
@@ -131,7 +132,7 @@ nothing.
 
 From round 2, the direction part shows what changed since the last round. The user must never
 read the same content again to find the change. Compare each item and each direction question
-with the last round:
+with the last round that the user saw:
 - A Q1 item is `new`, `changed`, `deleted` or unchanged. A changed item shows its old words struck
   through before its new words. A deleted item stays struck through for one round, with its reason
   in a few words. An unchanged item has no mark and shows dimmed.
@@ -423,9 +424,9 @@ inlines.
   1. An Artifact page, when the host has an Artifact tool. Each round republishes the same URL.
   2. With no Artifact tool, a local `.html` file. Overwrite the same file each round, and open it
      in the browser (`open <path>` on macOS, `xdg-open <path>` on Linux).
-  3. With neither, write the round as Markdown in chat: the since line, the same questions, the
-     restatement, and the answer block as a fenced template. No visuals. A change mark is a tag
-     such as `[new]`. Old words are `~~struck~~`.
+  3. With neither, write the round as Markdown in chat: the review summary of a reviewed round, the
+     since line, the same questions with their discussion block, the restatement, and the answer block
+     as a fenced template. No visuals. A change mark is a tag such as `[new]`. Old words are `~~struck~~`.
 - **Language.** The page uses the language that the user writes in this session. Another skill may fix
   it. Option values and the answer block stay English, because they are read back.
 - **The final page.** When the grill ends, republish the same page with the `Final ·` or
@@ -450,8 +451,7 @@ Left open:
 ```
 
 `Left open` says `none` when every question has an answer. A grill that ends in "do not build" says
-so in `Request`. A review adds its `Review:` section (review.md › *The end*). The skill writes no
-other file and starts no work, except the changes of a document review.
+so in `Request`. The skill writes no other file and starts no work, except the changes of a document review.
 
 ## What another skill may set
 
