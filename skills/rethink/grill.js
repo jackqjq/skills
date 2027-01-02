@@ -72,6 +72,10 @@
  * Q1, opens, and gets data-fixing. Else it goes back to its place in the tail. While Q1 = B, its
  * answer line joins the Other text and each filled correction: "1 b: <text> · row <n>: <fix>".
  *
+ * The answered mark: each head ends with a span.qdone (the "answered" string), hidden until the
+ * question has one pick or an Other text. The section then gets data-answered. More than one pick
+ * is not an answer yet, so it gets no mark. An early answer gets the mark too.
+ *
  * Collapse: the head (the first child) of each section gets data-qhead and a leading span.qcaret
  * ("▾" open, "▸" collapsed) with role="button", a tab stop and aria-expanded. A click on the
  * caret, or Enter or Space on it, toggles data-collapsed on the section. A click anywhere else in
@@ -111,7 +115,7 @@
  * change its key. A second item with the same text gets its own key. A #next with no data-session
  * saves nothing.
  *
- * The 26 interface strings come from the #grill-strings block. A missing or broken block, or a
+ * The 27 interface strings come from the #grill-strings block. A missing or broken block, or a
  * missing key, falls back to the English default in STRINGS.
  */
 (function () {
@@ -136,6 +140,7 @@
     compares: "Paste this: the grill goes on, the next round compares your picks in {q}",
     fixRow: "Correct row {n}",
     noPick: "no answer yet",
+    answered: "✓ answered",
     focusOn: "Focus Mode",
     focusOff: "Show all questions",
     back: "← Back",
@@ -297,6 +302,9 @@
       });
       if (p.length > 1) s.dataset.multi = ""; else delete s.dataset.multi;
       multiLine(s, p);
+      var done = answered(s) && p.length < 2;
+      if (done) s.dataset.answered = ""; else delete s.dataset.answered;
+      if (s._done) s._done.hidden = !done;
     });
     placeReading();
     zones();
@@ -553,6 +561,12 @@
       caret = addCaret(head, function () {
         if (!focusing()) collapse(s, s.dataset.collapsed === undefined);
       });
+      // After the caret, so the caret's label holds the title only.
+      s._done = document.createElement("span");
+      s._done.className = "qdone";
+      s._done.textContent = t("answered");
+      s._done.hidden = true;
+      head.appendChild(s._done);
     }
     var b = document.createElement("div");
     b.className = "qbar";
@@ -713,7 +727,7 @@
   style.textContent =
     "html:not([data-focus]) section.q[data-collapsed] > :not([data-qhead]):not(.qbar) { display: none }\n" +
     "html[data-focus] section.q:not([data-current]), html[data-focus] .zone[data-zone]:not([data-current]) { display: none }\n" +
-    ".qbar[hidden] { display: none }\n" +
+    ".qbar[hidden], .qdone[hidden] { display: none }\n" +
     "section.q > [data-qhead] > .qcaret { display: inline-block; min-width: 1.6em; cursor: pointer }\n" +
     "html[data-focus] .qcaret, html[data-focus] .qbar { display: none }\n" +
     "html[data-focus] .zone[data-zone] > :not(section.q):not([data-lead]) { display: none }\n" +

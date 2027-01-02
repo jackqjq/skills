@@ -26,7 +26,7 @@ contract of the behaviour. Add no other behaviour: fix `grill.js` instead.
 
 ## The strings block
 
-`grill.js` writes 26 interface strings. Put this block in the page, before the `grill.js` script, in
+`grill.js` writes 27 interface strings. Put this block in the page, before the `grill.js` script, in
 the page language. A missing key falls back to the English default in `grill.js`. `{n}` is a
 question number or a count, `{p}` is a picked letter or a list of them, `{k}` is a count of
 picks or of ticked items, `{q}` is a list of question numbers, and `{i}` is the place of a question in Focus Mode.
@@ -53,6 +53,7 @@ picks or of ticked items, `{q}` is a list of question numbers, and `{i}` is the 
   "compares": "Paste this: the grill goes on, the next round compares your picks in {q}",
   "fixRow": "Correct row {n}",
   "noPick": "no answer yet",
+  "answered": "✓ answered",
   "focusOn": "Focus Mode",
   "focusOff": "Show all questions",
   "back": "← Back",
@@ -277,6 +278,8 @@ State each thing once, in its one home. Never repeat a fact in two homes.
   it for the user, and it has nothing new to review. Today that is a settled Q1. `grill.js` adds
   `.qcaret`, `.qbar` and `.qpick`, and the page CSS styles them. The caret has a hover and a focus
   state. The head has no hover state.
+- **The answered mark.** `grill.js` ends the head of each answered question with `.qdone`. The page
+  CSS styles it as a small green pill, set apart from the title. Write no such mark in the HTML.
 - **Focus Mode** shows one question at a time. An option panel that needs words in the Other field
   carries `data-text`. `grill.js` adds `.focusbar` (`button.focus-toggle`) and `.focusnav`
   (`button.back`, `.pos`, `button.next`), and the page CSS styles them. `.focusbar` may be `sticky`
